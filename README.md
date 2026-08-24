@@ -14,9 +14,13 @@ I have no prior coding experienece so this entire project is vibe coded (I'm sur
 
 ## Running it
 
-Grab `meatcord.html`, `start.bat` and `serve.py` from the [latest release](https://github.com/MeatyMelo/meatcord/releases/latest), put them in the same folder, and double-click **`start.bat`**. It starts a tiny local server and opens the app.
+Grab **`Meatcord.exe`** and `meatcord.html` from the [latest release](https://github.com/MeatyMelo/meatcord/releases/latest), put them in the same folder, and double-click the exe. It opens in its own window — no tabs, no address bar, no terminal. Close the window and it shuts down.
 
-**Don't just double-click `meatcord.html`.** Browsers block camera access on `file://` URLs, so the app can't see your webcam. `start.bat` exists purely to serve it over `http://localhost`, which browsers do trust. Close the server window when you're done.
+It's a 12MB self-contained binary with nothing to install, and it runs the app in its own browser profile, so camera permission is remembered and your normal browsing is untouched.
+
+**Don't just double-click `meatcord.html`.** Browsers block camera access on `file://` URLs, so the app can't see your webcam. The launcher exists purely to serve it over loopback, which browsers do trust.
+
+`start.bat` and `serve.py` are still there if you'd rather run it in your own browser.
 
 The app itself is one self-contained HTML file with no internet connection and no dependencies — nothing is uploaded anywhere, and it works offline.
 

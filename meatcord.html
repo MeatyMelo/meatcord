@@ -741,7 +741,7 @@
             </div>
           </div>
           <button class="btn" id="export-btn" style="border-color:var(--rec-deep)">Export all clips</button>
-          <button class="btn" id="export-sep-btn" style="margin-top:6px" title="One MP4 per clip, numbered in timeline order — trims and speed applied.">Export clips separately</button>
+          <button class="btn" id="export-sep-btn" style="margin-top:6px" title="One MP4 per clip, numbered in timeline order — trims and speed applied. Choose a folder and they are written straight into it, no save dialogs.">Export clips separately</button>
           <div class="media-info" id="export-note"></div>
         </div>
       </section>
@@ -4902,8 +4902,25 @@ async function exportAll(separate){
 
   const stamp = Date.now();
   const pad = n => String(n).padStart(2,'0');
+  // Separate clips go to a folder when the browser allows it: one prompt for the
+  // whole batch instead of a save dialog per clip. Inside that folder the files
+  // are just 01.mp4, 02.mp4 - the folder already says which export they are.
+  exportDir = null;
+  let exportFolderName = '';
+  if (separate && S.clips.length > 1 && fsSupported()){
+    const parent = await pickExportFolder(true);
+    if (parent){
+      try {
+        const made = await makeExportRunDir(parent, S.draftName || ('meatcord-' + stamp));
+        exportDir = made.dir; exportFolderName = made.name;
+      } catch(e){ console.warn('could not create export folder', e); }
+    }
+  }
+  const width = String(S.clips.length).length < 2 ? 2 : String(S.clips.length).length;
+  const num = n => String(n).padStart(width, '0');
   const jobs = separate
-    ? S.clips.map((c,i) => ({ clips:[c], name:'meatcord-'+stamp+'-'+pad(i+1)+'.mp4' }))
+    ? S.clips.map((c,i) => ({ clips:[c],
+        name: exportDir ? (num(i+1)+'.mp4') : ('meatcord-'+stamp+'-'+pad(i+1)+'.mp4') }))
     : [{ clips: S.clips.slice(), name:'meatcord-'+stamp+'.mp4' }];
 
   const multi = jobs.length > 1;
@@ -4934,9 +4951,9 @@ async function exportAll(separate){
         if (out && !out.mp4) webmOnly = true;
       }
       done++;
-      // Space the saves out a little: Chrome prompts once for "multiple
-      // downloads" and can drop files fired back-to-back.
-      if (i < jobs.length-1 && !cancelExport) await new Promise(r => setTimeout(r, 500));
+      // Downloads fired back-to-back get throttled and dropped by Chrome, hence
+      // the spacing. Writing to a folder has no such limit, so don't pay for it.
+      if (!exportDir && i < jobs.length-1 && !cancelExport) await new Promise(r => setTimeout(r, 500));
     }
     setProgress(1);
   } catch(e){
@@ -4945,6 +4962,7 @@ async function exportAll(separate){
     hideModal();
     cancelBtn.style.display = 'none';
     exporting = false;
+    exportDir = null;                 // don't hold a folder open between runs
     if (!wasEditOpen) startRenderLoop();
   }
 
@@ -4952,6 +4970,8 @@ async function exportAll(separate){
   else if (failed)      toast('Export failed: '+((failed && failed.message) || 'unknown error'), true);
   else if (cancelExport) toast('Stopped — '+done+' of '+jobs.length+' file'+(jobs.length>1?'s':'')+' saved.', true);
   else if (webmOnly)     toast('MP4 not supported by this browser — exported WebM instead. Update Chrome for MP4.', true);
+  else if (multi && exportFolderName)
+                         toast(done+' clips exported to "'+exportFolderName+'" as '+num(1)+'.mp4 … '+num(done)+'.mp4');
   else if (multi)        toast(done+' clips exported as separate MP4s — check your downloads.');
   else if (fellBack)     toast('Clean MP4 path failed — used the fallback recorder instead.', true);
   else                   toast('Export ready — clean MP4 (uploads & imports cleanly).');
@@ -5265,7 +5285,7 @@ async function exportWebCodecs(clips, filename, opts){
     muxer.finalize();
 
     const blob = new Blob([muxer.target.buffer], { type:'video/mp4' });
-    downloadBlob(blob, filename);
+    await saveExportBlob(blob, filename);
     setP(1);
   } finally {
     try { if (videoEncoder && videoEncoder.state!=='closed') videoEncoder.close(); } catch(e){}
@@ -5335,7 +5355,7 @@ async function exportLegacyJob(clips, filename, opts){
   exDest.disconnect();
 
   const blob = new Blob(chunks, { type: out.mp4 ? 'video/mp4' : 'video/webm' });
-  downloadBlob(blob, filename.replace(/\.mp4$/, '.'+out.ext));
+  await saveExportBlob(blob, filename.replace(/\.mp4$/, '.'+out.ext));
   return out;
 }
 
@@ -5437,6 +5457,56 @@ function exportClip(clip, exDest, dims){
     // hard timeout safety: clip duration / speed + 1s
     setTimeout(cleanup, ((clip.trimEnd-clip.trimStart)/clip.speed)*1000 + 2000);
   });
+}
+
+/* ============================================================
+   EXPORT DESTINATION
+
+   A separate-clip export used to fire one browser download per clip, which is
+   one save dialog per clip. Writing into a folder instead costs a single
+   permission prompt for the whole batch, and the files land already numbered.
+
+   The handle is remembered, so the second export in a session doesn't prompt at
+   all. Falls back to downloads wherever the folder API isn't available.
+   ============================================================ */
+let exportDir = null;                 // chosen destination for THIS export run
+const EXPORT_DIR_KEY = 'fs/exportDir';
+
+async function pickExportFolder(reuse){
+  if (!fsSupported()) return null;
+  // A remembered handle only counts if its permission is still live; asking
+  // again is cheap and happens inside the export click, which is a user gesture.
+  if (reuse){
+    try {
+      const saved = await blobGet(EXPORT_DIR_KEY);
+      if (saved && await fsPerm(saved, true) === 'granted') return saved;
+    } catch(e){}
+  }
+  try {
+    const dir = await window.showDirectoryPicker({ id:'meatcord-exports', mode:'readwrite' });
+    await blobPut(EXPORT_DIR_KEY, dir);
+    return dir;
+  } catch(e){ return null; }         // picker dismissed
+}
+
+/* A folder per export run, so successive exports don't overwrite each other and
+   the numbered files stay grouped with the take they came from. */
+async function makeExportRunDir(parent, label){
+  let base = safeName(label), name = base, n = 2;
+  for(;;){
+    try { await parent.getDirectoryHandle(name); name = base + ' ' + (n++); }
+    catch(e){ break; }
+  }
+  return { dir: await parent.getDirectoryHandle(name, { create:true }), name };
+}
+
+async function saveExportBlob(blob, filename){
+  if (exportDir){
+    try { await fsWrite(exportDir, filename, blob); return true; }
+    catch(e){ console.warn('folder write failed, falling back to download', e); }
+  }
+  downloadBlob(blob, filename);
+  return false;
 }
 
 function downloadBlob(blob, name){

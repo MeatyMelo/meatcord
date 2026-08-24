@@ -6,6 +6,33 @@ Landed on `main` but not in a release yet.
 
 ### Added
 
+- **Meatcord.exe launcher.** A 12MB self-contained binary that serves the app on a
+  free loopback port and opens it in a chromeless browser window. Double-click to
+  run, close the window and the server goes with it. No install, no .NET runtime
+  needed on the target machine, no terminal left open.
+
+  It exists because browsers refuse camera access on `file://` URLs, so the app
+  can't simply be double-clicked. Uses a raw `TcpListener` rather than
+  `HttpListener`, which would need a URL ACL reservation and therefore an admin
+  prompt. Serving is confined to the app's own folder and bound to `127.0.0.1`, so
+  it isn't reachable from the network.
+
+  Prefers Chrome, then Edge, then Brave — not taste, but because Brave hides the
+  folder picker behind a flag, which would silently disable the project folder and
+  the export-to-folder feature. Runs in a private browser profile, so camera
+  permission is remembered, normal browsing is untouched, and the app is immune to
+  whatever flags or hardware-acceleration setting the day-to-day browser carries.
+
+- **Export separate clips into a folder.** `Export clips separately` used to fire
+  one browser download per clip, which is one save dialog per clip. It now asks
+  once for a destination, creates a folder for that export, and writes the clips
+  straight in as `01.mp4`, `02.mp4` … The numbering widens automatically past 99,
+  the folder is named after the draft (sanitised for the filesystem), and exporting
+  twice doesn't overwrite — the second run gets its own folder. The 500ms spacing
+  between downloads is skipped too, since folder writes aren't throttled the way
+  rapid downloads are. Falls back to downloads where the folder API isn't
+  available.
+
 - **Auto-trim dead air.** One button cuts the silence off the head and tail of a
   take — `Trim silence` for the open clip, `Trim all` for the timeline, or `T`
   and `Shift+T`. It reuses the peak envelope the trim display already builds, so

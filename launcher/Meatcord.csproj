@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- WinExe so no console window flashes up behind the app. Fatal errors go
+         to a message box instead of a stream nobody would see. -->
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Meatcord</AssemblyName>
+    <RootNamespace>Meatcord</RootNamespace>
+
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>full</TrimMode>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+
+    <AssemblyTitle>Meatcord</AssemblyTitle>
+    <Product>Meatcord</Product>
+    <Version>1.4.0</Version>
+    <ApplicationIcon>meatcord.ico</ApplicationIcon>
+  </PropertyGroup>
+
+</Project>

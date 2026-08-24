@@ -4,5 +4,11 @@ Drafts/
 *.webm
 *.mkv
 
+# Launcher build output (the exe ships on releases, not in git)
+launcher/bin/
+launcher/obj/
+launcher/out/
+Meatcord.exe
+
 # Local scratch
 upload/
