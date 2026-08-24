@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## v1.4.0 — Launcher, auto-trim, PiP swap
 
-Landed on `main` but not in a release yet.
+Everything below is new since 1.3.
 
 ### Added
 
