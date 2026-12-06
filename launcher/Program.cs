@@ -47,10 +47,24 @@ internal static class Program
             return 1;
         }
 
-        // Port 0 = let Windows pick a free one. Hard-coding 8000 would collide with
-        // anything else the machine happens to be serving.
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
+        // A FIXED port, because the browser scopes storage per origin: saved
+        // settings, the drafts database, the linked project folder and the camera
+        // permission all belong to http://127.0.0.1:<port>. An ephemeral port gave
+        // every launch a different origin, so the app opened brand new and empty
+        // each time. The number is high and obscure enough not to collide with the
+        // usual dev servers; if something does hold it, fall back to an ephemeral
+        // one, since a working app that forgets beats one that will not start.
+        TcpListener listener;
+        try
+        {
+            listener = new TcpListener(IPAddress.Loopback, 47823);
+            listener.Start();
+        }
+        catch (SocketException)
+        {
+            listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+        }
         int port = ((IPEndPoint)listener.LocalEndpoint).Port;
 
         var cts = new CancellationTokenSource();

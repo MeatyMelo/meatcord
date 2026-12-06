@@ -1,5 +1,95 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Settings are remembered.** Quality, aspect, capture and export frame rates and
+  bitrates, mode, mirror, fit, zoom, filters, split divider, PiP layout, media
+  fit/pan/loop, volumes and the chosen camera and mic all come back the next time
+  the app opens. A new **Settings** panel on the rail says where the current set
+  came from and offers *Save settings file*, *Load settings file* and *Reset
+  everything to defaults*.
+
+  Two copies are kept. `localStorage` is rewritten a moment after every change and
+  is what an ordinary relaunch reads. A linked project folder also gets
+  `meatcord-settings.json` alongside the drafts — browser storage is per-origin and
+  disposable, so the file on disk is the copy that survives clearing site data or
+  moving to another machine. The file is only *read* when browser storage has
+  nothing to say, so an old copy can never quietly undo a change made in the app.
+
+  Everything loaded from a file is validated against the shape of the default it
+  replaces: wrong type, unknown mode or out of range means the default stays, rather
+  than clamping a corrupt file into a legal-but-absurd app. Filter and PiP limits are
+  read from the sliders' own `min`/`max` so the two can't drift apart. Only settings
+  are stored — clips, drafts and recording state are deliberately excluded.
+
+- **Looping for imported video.** A *Loop video* toggle in Import media, for both
+  Split and PiP. Off, the background plays once and holds on its last frame; on, it
+  restarts and keeps moving however long the take runs. It uses the video element's
+  own loop flag, so the restart happens inside the decoder with no gap.
+
+- **One-way pan for imported media.** Vertical and horizontal drift for the
+  background in Split and PiP, with direction (up/down/left/right), distance and
+  duration. It travels once and stops rather than ping-ponging.
+
+### Fixed
+
+- **Every take failed with "That take failed to encode and was not saved."**
+  Chrome 157 stopped filling in the duration of encoded video frames that were
+  created without one, and the MP4 muxer rejects a missing duration — so every
+  frame of a take was dropped and there was nothing left to write. Chunks are now
+  handed to the muxer through a small wrapper that supplies one frame's length
+  when the browser leaves it blank (recording and export both), and canvas frames
+  carry an explicit duration. If a take does still fail, the toast now names the
+  underlying error instead of just saying it failed.
+
+- **Takes and exports lost most of their bitrate, and every clip started soft.**
+  Chrome can hand the app a GPU encoder session in a degraded mode: its own rate
+  control then caps output near 8 Mbps whatever is asked for, and starts every
+  encoder at QP 51 — the worst quality H.264 has — climbing back over about a
+  second. Measured on real takes: every 4K take from Sept 23 on came out at
+  ~6.7 Mbps against a 64 Mbps target (the hundreds before it were ~65), and the
+  first second of each clip, and every cut in an export, was visibly blocky.
+  It lives in the running browser session — the same code in a fresh session is
+  fine — so the app no longer depends on the browser's rate control at all:
+  recording and export now drive the encoder's constant-QP mode and hit the
+  bitrate target themselves, choosing the QP per frame. Measured inside an
+  affected session: 4K recording 6.2 → 63.2 Mbps against 64; export 6.3 → 15.8
+  against 16; the first frame of a take 20 KB → 542 KB. The controller normalises
+  each frame by the QP it was encoded at, so the bursty output of an export
+  can't make it oscillate. Browsers without constant-QP fall back to the old path.
+
+- **Exports shifted exposure and contrast.** The same degraded session writes
+  full-range video. Chrome plays that back correctly — which is why the editor
+  looked right — but many players, editors and upload pipelines read full range
+  as limited, crushing shadows and clipping highlights. Export now converts
+  frames to limited-range BT.709 itself, on the GPU (~3 ms a frame at 1080×1920),
+  and writes that colour description into the MP4 regardless of what the encoder
+  reports. Verified: black 16, white 235, pure red exactly (63, 102, 240), MP4
+  colour box `1/1/1, limited` (was `1/13/1, full`).
+
+- **A recording could die on its first frame after quick settings changes.**
+  Encoder probes are async and overlap when settings change in quick succession;
+  a stale probe could write its answer into the newer one, handing a 4K take a
+  level-4.1 codec that the encoder rejects. Each probe now fills in its own result
+  and only publishes it if it's still current.
+
+- **The launcher used a new port every run**, and browsers scope storage by origin —
+  so every launch of `Meatcord.exe` was a brand new app: no settings, no drafts, and
+  the camera permission prompt again. It now binds a fixed port (47823) and only
+  falls back to an ephemeral one if something else already holds it.
+
+- **Pan travelled half the distance it claimed**, and *down* appeared to stall for a
+  second or two — a cover-cropped background has no vertical slack to move through,
+  so it now zooms in slightly (up to 1.45×) to make room.
+
+- **A remembered camera or mic that is no longer plugged in** no longer leaves a black
+  stage. Device ids are pinned with `exact`, so a missing one failed the whole
+  request, including the camera that *was* there; the app now drops the pin once and
+  retries with the system default. A denied permission is left alone — forgetting the
+  chosen camera wouldn't help that.
+
 ## v1.4.0 — Launcher, auto-trim, PiP swap
 
 Everything below is new since 1.3.

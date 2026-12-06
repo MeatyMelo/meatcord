@@ -61,6 +61,18 @@ Projects/My video/
 
 Without a linked folder drafts still work, they just live inside the browser.
 
+### Settings
+
+Everything you set — quality, frame rates, bitrates, framing, filters, PiP layout,
+media fit, pan and loop, volumes, and the camera and mic you picked — is remembered
+and comes back the next time you open the app. The **Settings** panel can also save
+those to a file, load one back and reset everything to defaults.
+
+A linked project folder gets a copy as `meatcord-settings.json` beside the drafts.
+That's the copy that survives clearing browser data or moving to another machine; it's
+plain JSON you can read, edit or keep in a backup. Clips and drafts are separate — they
+live in Drafts.
+
 ### OBS
 
 Optional. Start OBS's **Virtual Camera** and pick it as the video source, and OBS's filters, colour and multi-source scenes arrive as an ordinary webcam. Connect over obs-websocket and you can switch OBS scenes from inside Meatcord. Recording, backgrounds and undo all stay in Meatcord.
@@ -71,6 +83,7 @@ Optional. Start OBS's **Virtual Camera** and pick it as the video source, and OB
 - **Hardware acceleration must be on** — `brave://settings/system` or `chrome://settings/system`. With it off, video decoding, compositing and encoding all fall to the CPU, there's no GPU encoder at any resolution, and takes drop frames. This is the single biggest thing affecting recording quality.
 - Recording quality depends on your camera. Asking for 4K from a 1080p webcam just upscales it — the app warns you when that happens.
 - **Brave only:** project folders need `brave://flags/#file-system-access-api` enabled, since Brave hides the folder picker by default. Everything else works without it.
+
 
 ## Notes
 

@@ -417,6 +417,139 @@
   .prog{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin:14px 0}
   .prog-bar{height:100%;width:0;background:var(--rec);transition:width .2s}
 
+
+  /* =====================================================================
+     REDESIGN (Studio Dock recorder + timeline editor)
+     Overrides only — every id and handler above is unchanged.
+     ===================================================================== */
+  /* labelled rail on the left */
+  .rail{width:78px; border-left:0; border-right:1px solid var(--line); background:#0e0e11; padding:10px 0; gap:3px}
+  .rail-btn{width:64px; height:54px; flex-direction:column; gap:4px; background:transparent;
+    border:1px solid transparent; border-radius:10px; font-size:10.5px; font-weight:500; letter-spacing:.2px}
+  .rail-btn svg{width:19px; height:19px; flex:none}
+  .rail-btn:hover{background:var(--surface-2)}
+  .rail-btn.on{background:var(--surface-2); border-color:var(--line); color:var(--text)}
+  .rail-btn.on svg{color:var(--rec)}
+  .rail-dot{top:6px; right:14px}
+
+  /* the panel docks beside the rail instead of floating over the preview */
+  .side.flyout{position:relative; top:auto; right:auto; bottom:auto; width:290px;
+    border:0; border-right:1px solid var(--line); border-radius:0; box-shadow:none; z-index:2}
+  .side.flyout .panel-h{font-size:13px; text-transform:none; letter-spacing:0; color:var(--text);
+    font-weight:600; padding:16px 16px 6px}
+  .side.flyout .panel-body{padding:4px 16px 18px}
+
+  /* topbar: format chip with a popover, export button */
+  .fmt{position:relative}
+  .tb-btn{display:inline-flex; align-items:center; gap:7px; height:32px; padding:0 12px; border-radius:8px;
+    background:var(--surface-2); border:1px solid var(--line); color:var(--text); font-size:12.5px; cursor:pointer; white-space:nowrap}
+  .tb-btn:hover{background:var(--surface-3)}
+  .tb-btn svg{width:15px; height:15px}
+  .tb-btn.mono{font-family:var(--mono); font-size:12px}
+  .tb-btn.rec{border-color:var(--rec-deep)}
+  .fmt-pop{position:absolute; top:calc(100% + 8px); right:0; display:none; flex-direction:column; gap:12px;
+    padding:14px; background:var(--surface); border:1px solid var(--line); border-radius:12px;
+    box-shadow:0 18px 55px rgba(0,0,0,.66); z-index:40}
+  .fmt.open .fmt-pop{display:flex}
+  .fmt-pop .tb-group{flex-direction:column; align-items:flex-start; gap:6px}
+
+  /* footer: take cards + keep/undo */
+  .footer{min-height:84px; padding:10px 18px; gap:18px}
+  .footer .timer{font-size:18px; font-weight:700; color:var(--text); min-width:56px}
+  .footer .timeline{gap:8px; padding:6px 2px}
+  .pill{height:58px; min-width:0; padding:5px 12px 5px 5px; gap:10px; justify-content:flex-start;
+    background:var(--surface-2); border-radius:10px; font-family:var(--sans)}
+  .pill .pt{width:27px; height:48px; border-radius:5px; background:var(--surface-3) center/cover no-repeat; flex:none}
+  .pill .pinfo{display:flex; flex-direction:column; gap:2px; white-space:nowrap}
+  .pill .pinfo b{font-size:12.5px; font-weight:600; color:var(--text)}
+  .pill .pinfo i{font-style:normal; font-family:var(--mono); font-size:11.5px; color:var(--text-dim)}
+  .pill:hover .num{opacity:1}
+  .pill .reorder{background:rgba(10,10,12,.55)}
+  .pill .reorder button{width:22px}
+  .judge{display:none; flex:none; align-items:center; gap:10px; padding:6px 6px 6px 14px; border-radius:10px;
+    background:rgba(255,59,71,.08); border:1px solid var(--rec-deep)}
+  .judge.show{display:flex}
+  .judge-txt{display:flex; flex-direction:column; gap:2px; white-space:nowrap}
+  .judge-txt b{font-size:12.5px; font-weight:600}
+  .judge-txt i{font-style:normal; font-family:var(--mono); font-size:11.5px; color:var(--text-dim)}
+  .judge .btn{width:auto; height:34px; padding:0 11px}
+  .judge .btn.keep{background:var(--rec); border-color:var(--rec); color:#0b0b0d; font-weight:600}
+  .judge .btn.keep:hover{background:#ff5560}
+  .judge .btn svg{width:15px; height:15px}
+
+  /* ---- timeline editor ---- */
+  .editor{grid-template-rows:auto minmax(0,1fr) auto auto}
+  .ed-top{padding:10px 16px}
+  .ed-top h2{font-size:15px}
+  .ed-upper{display:flex; flex-wrap:wrap; min-height:0; border-bottom:1px solid var(--line)}
+  .ed-insp,.ed-exp{width:250px; flex:none; padding:16px; overflow-y:auto; background:var(--surface)}
+  .ed-insp{border-right:1px solid var(--line); display:flex; flex-direction:column; gap:16px}
+  .ed-exp{border-left:1px solid var(--line); width:270px; padding:0}
+  .ed-center{flex:1; min-width:0; display:flex; flex-direction:column; background:#09090b}
+  .ed-stage{flex:1; min-height:0; background:transparent; position:relative}
+  .ed-stage video, .ed-stage .ed-cv{position:absolute; inset:14px; width:calc(100% - 28px); height:calc(100% - 28px);
+    max-width:none; max-height:none; object-fit:contain; background:transparent}
+  .ed-upper{overflow:hidden}
+  .ed-center{min-height:0}
+  .ed-lbl{font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--text-faint); margin:0 0 8px}
+  .ed-insp .who{font-size:15px; font-weight:600}
+  .ed-insp .who b{font-family:var(--mono)}
+  .ed-insp .ed-row{display:flex; gap:6px}
+  .ed-insp .ed-row .ed-btn{flex:1}
+  .ed-insp .speed-row{display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin:0}
+  .ed-insp .speed-row .chip{min-width:0}
+  .ed-kv{display:flex; justify-content:space-between; font-size:12.5px; color:var(--text-dim)}
+  .ed-kv span:last-child{font-family:var(--mono); color:var(--text)}
+  .ed-exp .panel{display:block; border:0}
+  .ed-exp .panel-body{display:block; padding:4px 16px 16px}
+  .ed-exp .panel-h{pointer-events:none; font-size:11px; padding:16px 16px 4px}
+  .ed-exp .chev{display:none}
+  .ed-transport{background:transparent; border-top:0; padding:6px 12px 12px}
+  .ed-transport-inner{gap:10px}
+  .ed-transport .tcount{position:static; min-width:118px; text-align:right}
+  .t-vol{position:static; width:110px; margin-left:6px}
+  .t-btn.play{background:var(--text); color:#0b0b0d; border-color:var(--text)}
+  .t-btn.play:hover{background:#fff; color:#0b0b0d}
+
+  .ed-tools{display:flex; flex-wrap:wrap; align-items:center; gap:4px; padding:6px 10px; background:var(--surface); border-bottom:1px solid var(--line)}
+  .ed-tools .ed-btn{background:transparent; border-color:transparent; color:var(--text); font-size:12.5px; padding:7px 10px; display:inline-flex; align-items:center; gap:7px}
+  .ed-tools .ed-btn:hover{background:var(--surface-2)}
+  .ed-tools .ed-btn.danger{color:#ff8a92}
+  .ed-tools kbd{font:600 10.5px var(--mono); color:var(--text-faint); border:1px solid var(--line); border-radius:4px; padding:0 4px}
+  .ed-tools svg{width:15px; height:15px}
+  .ed-tools .range{margin-left:auto; font-family:var(--mono); font-size:12px; color:var(--text-dim); padding-right:6px}
+
+  .ed-tl{background:#0e0e11; padding:4px 14px 12px; display:grid; grid-template-columns:70px minmax(0,1fr); column-gap:10px; row-gap:6px}
+  .ed-tl .lane{font-size:10.5px; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:var(--text-faint); display:flex; align-items:center}
+  .ed-ruler{position:relative; height:20px; font-family:var(--mono); font-size:10.5px; color:var(--text-faint)}
+  .ed-ruler span{position:absolute; top:3px; transform:translateX(-50%); white-space:nowrap}
+  .ed-ruler span:first-child{transform:none}
+  .ed-scrub{height:auto; background:transparent; border:0; border-radius:0; display:flex; flex-direction:column; gap:6px; grid-row:span 2}
+  .ed-scrub-fill{background:rgba(255,59,71,.07); border-radius:6px; z-index:1; pointer-events:none}
+  .ed-scrub-mark{display:none}
+  .ed-scrub-marks{pointer-events:none}
+  .ed-scrub-play{top:-24px; bottom:0; height:auto; width:2px; border-radius:0; background:var(--rec);
+    transform:translateX(-1px); box-shadow:0 0 6px var(--rec-glow); z-index:4; pointer-events:none}
+  .ed-scrub-play::before{content:""; position:absolute; top:0; left:-5px; width:12px; height:12px; border-radius:2px; background:var(--rec)}
+  .ed-track{display:flex; height:58px; position:relative}
+  .ed-track.a{height:46px}
+  .ed-vb{position:relative; height:100%; border-radius:7px; overflow:hidden; border:2px solid var(--line);
+    background:var(--surface-3) left center/auto 100% repeat-x; cursor:pointer; flex:none; min-width:6px}
+  .ed-vb + .ed-vb, .ed-ab + .ed-ab{margin-left:0; border-left-width:2px}
+  .ed-vb span{position:absolute; left:4px; top:4px; padding:2px 6px; border-radius:4px; background:rgba(11,11,13,.72);
+    font-size:11px; font-weight:600; white-space:nowrap}
+  .ed-vb.on{border-color:var(--rec)}
+  .ed-ab{height:100%; border-radius:7px; background:#16161a; border:1px solid var(--line); overflow:hidden; flex:none; cursor:pointer}
+  .ed-ab canvas{width:100%; height:100%; display:block}
+  .ed-ab.on{border-color:rgba(255,59,71,.55)}
+  .ed-trimrow{grid-column:1 / -1; display:grid; grid-template-columns:70px minmax(0,1fr); column-gap:10px; margin-top:6px}
+  .ed-trimrow .trim{height:58px}
+  @media (max-width:900px){
+    .ed-insp,.ed-exp{width:100%; border:0; border-top:1px solid var(--line)}
+    .ed-center{flex-basis:100%; order:-1; min-height:320px}
+    .ed-upper{overflow-y:auto}
+  }
+
   :focus-visible{outline:2px solid var(--rec);outline-offset:2px;border-radius:4px}
   @media (prefers-reduced-motion:reduce){
     .rec-btn.recording{animation:none}
@@ -424,7 +557,8 @@
     *{transition:none !important}
   }
   @media (max-width:760px){
-    .side.flyout{left:10px; right:62px; width:auto; top:auto; height:52vh}
+    .side.flyout{position:absolute; left:88px; right:10px; width:auto; top:auto; bottom:10px; height:52vh;
+      border:1px solid var(--line); border-radius:12px; box-shadow:0 18px 55px rgba(0,0,0,.66); z-index:11}
     .topbar{gap:8px}
     .footer{flex-wrap:wrap; min-height:0; padding-bottom:6px}
     .footer .timeline{flex-basis:100%}
@@ -455,6 +589,11 @@
       </div>
     </div>
 
+    <div class="spacer"></div>
+    <div class="fmt" id="fmt">
+      <button class="tb-btn mono" id="fmt-btn" aria-haspopup="true" aria-expanded="false" title="Frame and quality"><span id="fmt-label">9:16 · 1080p · 30fps</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="fmt-pop" id="fmt-pop">
     <div class="tb-group">
       <span class="tb-label">Frame</span>
       <div class="seg" id="ar-seg">
@@ -475,34 +614,27 @@
       </div>
     </div>
 
-    <div class="spacer"></div>
+      </div>
+    </div>
+    <button class="tb-btn rec" id="tb-export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export</button>
     <div class="brand" style="font-size:11px;color:var(--text-faint)" id="actual-res">—</div>
   </header>
 
   <!-- MAIN -->
   <div class="main">
-    <div class="stage" id="stage">
-      <canvas class="stage-canvas" id="canvas"></canvas>
-      <div class="stage-empty" id="stage-empty">Allow camera access to begin. Drop an image or video here for Split &amp; PiP.</div>
-      <div class="rec-hud" id="rec-hud"><span class="blink"></span><span id="rec-hud-time">0:00</span><span class="hud-fps" id="rec-hud-fps"></span></div>
-      <div class="warn-pill" id="warn-pill"></div>
-      <div class="warn-pill perf-pill" id="perf-pill"></div>
-      <div class="canvas-drop" id="canvas-drop"><div>Drop to use as background</div></div>
-    </div>
-
     <nav class="rail" id="rail" aria-label="Panels">
-      <button class="rail-btn" data-panel-btn="camera"   title="Camera">◉</button>
-      <button class="rail-btn" data-panel-btn="recording" title="Recording">⏺</button>
-      <button class="rail-btn" data-panel-btn="media"    title="Import media">⬚</button>
-      <button class="rail-btn" data-panel-btn="pip"      title="PiP layout">⬓</button>
-      <button class="rail-btn" data-panel-btn="filters"  title="Filters">◑</button>
-      <button class="rail-btn" data-panel-btn="audio"    title="Audio">♪</button>
-      <button class="rail-btn" data-panel-btn="drafts" title="Drafts">▤<span class="rail-dot" id="rail-draft-dot" style="display:none"></span></button>
+      <button class="rail-btn" data-panel-btn="camera"    title="Camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Camera</button>
+      <button class="rail-btn" data-panel-btn="recording" title="Recording"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Capture</button>
+      <button class="rail-btn" data-panel-btn="media"     title="Import media"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>Media</button>
+      <button class="rail-btn" data-panel-btn="pip"       title="PiP layout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="12" width="7" height="5" rx="1"/></svg>PiP</button>
+      <button class="rail-btn" data-panel-btn="filters"   title="Filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Filters</button>
+      <button class="rail-btn" data-panel-btn="audio"     title="Audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Audio</button>
+      <button class="rail-btn" data-panel-btn="drafts"    title="Drafts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Drafts<span class="rail-dot" id="rail-draft-dot" style="display:none"></span></button>
       <span class="rail-gap"></span>
-      <button class="rail-btn" data-panel-btn="obs"      title="OBS camera">⧉</button>
-      <button class="rail-btn" data-panel-btn="export"   title="Export">⤓</button>
+      <button class="rail-btn" data-panel-btn="obs"       title="OBS camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2l10 5-10 5L2 7z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>OBS</button>
+      <button class="rail-btn" data-panel-btn="settings"  title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</button>
+      <button class="rail-btn" data-panel-btn="export"    title="Export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export</button>
     </nav>
-
     <!-- SIDE PANEL -->
     <aside class="side" id="side">
 
@@ -534,6 +666,31 @@
             Explorer — <span class="note" style="font-family:var(--mono)">project.json</span> plus the
             takes as video files. Without one, drafts still work but live inside the browser,
             where clearing site data removes them.
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" data-panel data-rail="settings">
+        <button class="panel-h">Settings <span class="chev">▾</span></button>
+        <div class="panel-body">
+          <div class="field">
+            <label>This session <span class="val" id="prefs-state">app defaults</span></label>
+            <div class="media-info" id="prefs-where"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="prefs-export">Save settings file…</button>
+            <button class="btn" id="prefs-import">Load settings file…</button>
+          </div>
+          <div class="field">
+            <button class="btn" id="prefs-reset">Reset everything to defaults</button>
+          </div>
+          <div class="field" style="color:var(--text-faint);font-size:11.5px">
+            Quality, frame rates, bitrates, framing, filters, PiP layout, pan, loop, volumes and the
+            chosen camera and mic are all remembered and come back next time you open the app.
+            Clips and drafts are separate — they live in <b>Drafts</b>.
+            A linked project folder also gets a copy as
+            <span class="note" style="font-family:var(--mono)">meatcord-settings.json</span>, which is
+            what survives clearing browser data or moving to another machine.
           </div>
         </div>
       </section>
@@ -628,6 +785,26 @@
               <button class="btn" id="mediafit-fit">Fit + blur</button>
             </div>
           </div>
+          <div class="field">
+            <label>Pan effect <span class="val" id="mediapan-val">off</span></label>
+            <div class="chips" style="grid-template-columns:repeat(5,1fr)">
+              <button class="chip on" id="mediapan-off" title="No movement">Off</button>
+              <button class="chip" id="mediapan-l" title="View travels left">←</button>
+              <button class="chip" id="mediapan-r" title="View travels right">→</button>
+              <button class="chip" id="mediapan-u" title="View travels up">↑</button>
+              <button class="chip" id="mediapan-d" title="View travels down">↓</button>
+            </div>
+          </div>
+          <div class="field" id="mediapan-amt-field" style="display:none">
+            <label>Travel <span class="val" id="mediapan-amt-val">45%</span></label>
+            <input type="range" id="mediapan-amt" min="5" max="100" value="45">
+            <label style="margin-top:9px">Duration <span class="val" id="mediapan-dur-val">12s</span></label>
+            <input type="range" id="mediapan-dur" min="2" max="30" value="12">
+            <div style="color:var(--text-faint);font-size:11.5px;margin-top:7px">
+              Moves once, then holds. The preview replays it on a loop so you can judge it;
+              a take always gets the single move, starting from the same framing every time.
+            </div>
+          </div>
           <div id="video-tools" style="display:none">
             <div class="scrub" id="scrub">
               <div class="scrub-film" id="scrub-film"></div>
@@ -636,6 +813,10 @@
             <div class="btn-row" style="margin-top:8px">
               <button class="btn" id="imp-play">Play preview</button>
               <button class="btn" id="imp-clear">Remove</button>
+            </div>
+            <div class="field">
+              <label>Loop <span class="val" id="imp-loop-val">off — stops on last frame</span></label>
+              <button class="btn" id="imp-loop">⟳ Loop video</button>
             </div>
             <div class="field">
               <label>Imported audio <span class="val" id="impvol-val">100%</span></label>
@@ -747,6 +928,17 @@
       </section>
 
     </aside>
+    <div class="stage" id="stage">
+      <canvas class="stage-canvas" id="canvas"></canvas>
+      <div class="stage-empty" id="stage-empty">Allow camera access to begin. Drop an image or video here for Split &amp; PiP.</div>
+      <div class="rec-hud" id="rec-hud"><span class="blink"></span><span id="rec-hud-time">0:00</span><span class="hud-fps" id="rec-hud-fps"></span></div>
+      <div class="warn-pill" id="warn-pill"></div>
+      <div class="warn-pill perf-pill" id="perf-pill"></div>
+      <div class="canvas-drop" id="canvas-drop"><div>Drop to use as background</div></div>
+    </div>
+
+
+
   </div>
 
   <!-- FOOTER: transport + timeline on one row -->
@@ -768,47 +960,35 @@
 
   <!-- TIMELINE -->
   <div class="timeline" id="timeline"><span class="tl-empty">No clips yet — hit record.</span></div>
+    <div class="judge" id="judge" role="group" aria-label="Last take">
+      <div class="judge-txt"><b id="judge-title">Take 1 · just now</b><i id="judge-sub">0:00 · keep it?</i></div>
+      <button class="btn" id="judge-undo" title="Throw this take away (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-1"/></svg>Undo</button>
+      <button class="btn keep" id="judge-keep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Keep</button>
+    </div>
   </div>
 </div>
 
 <!-- ============ EDITOR OVERLAY ============ -->
 <div class="editor" id="editor">
   <div class="ed-top">
-    <button class="ed-btn" id="ed-back">← Back to recorder</button>
-    <h2>Edit &amp; preview</h2>
-    <span class="range" style="margin-left:auto;font-family:var(--mono);color:var(--text-faint)" id="ed-total">0:00</span>
+    <button class="ed-btn" id="ed-back">← Recorder</button>
+    <h2 id="ed-title">Edit &amp; preview</h2>
+    <span class="range" style="margin-left:auto;font-family:var(--mono);color:var(--text-dim)"><span id="ed-count">0 clips</span> · <span id="ed-total">0:00</span></span>
   </div>
 
-  <div class="ed-stage"><video id="preview-vid" playsinline></video><canvas id="preview-cv" class="ed-cv" style="display:none"></canvas></div>
-
-  <div class="ed-scrub-wrap">
-    <div class="ed-scrub" id="ed-scrub">
-      <div class="ed-scrub-fill" id="ed-scrub-fill"></div>
-      <div class="ed-scrub-marks" id="ed-scrub-marks"></div>
-      <div class="ed-scrub-play" id="ed-scrub-play"></div>
-    </div>
-  </div>
-
-  <div class="ed-clip">
-    <div class="ed-clip-head">
-      <span class="who">Clip <b id="ed-clip-n">1</b> of <b id="ed-clip-total">1</b></span>
-      <button class="ed-btn" id="ed-move-l" title="Move clip earlier">◀ Move</button>
-      <button class="ed-btn" id="ed-move-r" title="Move clip later">Move ▶</button>
-      <button class="ed-btn" id="ed-autotrim" title="Cut the silence off both ends of this clip">✂ Trim silence</button>
-      <button class="ed-btn" id="ed-autotrim-all" title="Cut the silence off every clip in the timeline">Trim all</button>
-      <button class="ed-btn" id="ed-split">✂ Split here</button>
-      <button class="ed-btn danger" id="ed-delete">Delete clip</button>
-      <span class="range" id="ed-range">0.00 – 0.00s</span>
-    </div>
-    <div class="trim" id="trim">
-      <canvas class="trim-wave" id="trim-wave"></canvas>
-      <div class="trim-dim" id="trim-dim-l" style="left:0"></div>
-      <div class="trim-dim" id="trim-dim-r" style="right:0"></div>
-      <div class="trim-play" id="trim-play"></div>
-      <div class="trim-handle l" id="trim-l"></div>
-      <div class="trim-handle r" id="trim-r"></div>
-    </div>
-    <div class="speed-row" id="speed-row">
+  <div class="ed-upper">
+    <aside class="ed-insp">
+      <div class="who">Clip <b id="ed-clip-n">1</b> <span style="color:var(--text-faint);font-weight:500">of <b id="ed-clip-total">1</b></span></div>
+      <div>
+        <p class="ed-lbl">Order</p>
+        <div class="ed-row">
+          <button class="ed-btn" id="ed-move-l" title="Move clip earlier">◀ Earlier</button>
+          <button class="ed-btn" id="ed-move-r" title="Move clip later">Later ▶</button>
+        </div>
+      </div>
+      <div>
+        <p class="ed-lbl">Speed</p>
+        <div class="speed-row" id="speed-row">
       <button class="chip" data-spd="0.25">0.25×</button>
       <button class="chip" data-spd="0.5">0.5×</button>
       <button class="chip" data-spd="0.75">0.75×</button>
@@ -817,9 +997,18 @@
       <button class="chip" data-spd="2">2×</button>
       <button class="chip" data-spd="4">4×</button>
     </div>
-  </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <p class="ed-lbl" style="margin:0 0 2px">Trim</p>
+        <div class="ed-kv"><span>In</span><span id="ed-in">0.00s</span></div>
+        <div class="ed-kv"><span>Out</span><span id="ed-out">0.00s</span></div>
+        <div class="ed-kv"><span>Length</span><span id="ed-len">0.0s</span></div>
+      </div>
+    </aside>
 
-  <div class="ed-transport">
+    <div class="ed-center">
+      <div class="ed-stage"><video id="preview-vid" playsinline></video><canvas id="preview-cv" class="ed-cv" style="display:none"></canvas></div>
+      <div class="ed-transport">
     <div class="ed-transport-inner">
       <span class="tcount mono" id="ed-time">0:00 / 0:00</span>
       <button class="t-btn" id="ed-restart" title="Restart" aria-label="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 4v4h4"/></svg></button>
@@ -827,6 +1016,43 @@
       <button class="t-btn play" id="ed-play" title="Play/pause" aria-label="Play or pause"><svg id="ed-play-ic" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
       <button class="t-btn" id="ed-next" title="Next clip" aria-label="Next clip"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5l11 7L4 19z"/></svg></button>
       <div class="t-vol"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M19 5a9 9 0 0 1 0 14"/></svg><input type="range" id="ed-vol" min="0" max="100" value="100"></div>
+    </div>
+  </div>
+    </div>
+
+    <aside class="ed-exp" id="ed-exp"></aside>
+  </div>
+
+  <div class="ed-tools">
+    <button class="ed-btn" id="ed-split" title="Split the clip at the playhead (S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>Split <kbd>S</kbd></button>
+    <button class="ed-btn" id="ed-autotrim" title="Cut the silence off both ends of this clip (T)">Trim silence <kbd>T</kbd></button>
+    <button class="ed-btn" id="ed-autotrim-all" title="Cut the silence off every clip in the timeline (Shift+T)">Trim all <kbd>⇧T</kbd></button>
+    <button class="ed-btn danger" id="ed-delete" title="Delete this clip (Delete)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Delete <kbd>Del</kbd></button>
+    <span class="range" id="ed-range">0.00 – 0.00s</span>
+  </div>
+
+  <div class="ed-tl">
+    <span></span>
+    <div class="ed-ruler" id="ed-ruler"></div>
+    <span class="lane" style="height:58px">Video</span>
+    <div class="ed-scrub" id="ed-scrub">
+      <div class="ed-scrub-fill" id="ed-scrub-fill"></div>
+      <div class="ed-track" id="ed-vtrack"></div>
+      <div class="ed-track a" id="ed-atrack"></div>
+      <div class="ed-scrub-marks" id="ed-scrub-marks"></div>
+      <div class="ed-scrub-play" id="ed-scrub-play"></div>
+    </div>
+    <span class="lane" style="height:46px">Voice</span>
+    <div class="ed-trimrow">
+      <span class="lane">Trim clip</span>
+      <div class="trim" id="trim">
+      <canvas class="trim-wave" id="trim-wave"></canvas>
+      <div class="trim-dim" id="trim-dim-l" style="left:0"></div>
+      <div class="trim-dim" id="trim-dim-r" style="right:0"></div>
+      <div class="trim-play" id="trim-play"></div>
+      <div class="trim-handle l" id="trim-l"></div>
+      <div class="trim-handle r" id="trim-r"></div>
+    </div>
     </div>
   </div>
 </div>
@@ -2847,6 +3073,10 @@ const S = {
   hasMedia:false, mediaKind:null,    // 'image' | 'video'
   mediaFit:'fill',                   // 'fill' = cover-crop (original behaviour)
                                      // 'fit'  = whole frame + blurred backdrop
+  mediaPanDir:'off',                 // 'off' | 'r' | 'l' | 'd' | 'u' — one-way drift
+  mediaPanAmt:45,                    // total distance travelled, % of available slack
+  mediaPanDur:12,                    // seconds the move takes, then it holds
+  mediaLoop:false,                   // imported video restarts instead of freezing on its last frame
   importPlaying:false,
   micEnabled:true,
   micVol:1, importVol:1,
@@ -2955,6 +3185,21 @@ async function startCamera(){
     probeHwEncoder();         // Normal mode targets the camera's size, which just changed
     updateActualRes();
   } catch (err) {
+    // Remembered device ids are pinned with 'exact', so a camera or mic that has
+    // since been unplugged fails the whole request — including the camera that IS
+    // there. Drop the pin once and retry with whatever the system offers, rather
+    // than leaving someone with a black stage because of a saved setting. Only for
+    // errors that mean 'no such device': a denied permission is a different
+    // problem and forgetting the chosen camera would not help it.
+    const gone = err && (err.name === 'OverconstrainedError' || err.name === 'NotFoundError' ||
+                         err.name === 'NotReadableError');
+    if (gone && (S.camDeviceId || S.micDeviceId)){
+      S.camDeviceId = ''; S.micDeviceId = '';
+      savePrefs();
+      toast('Saved camera/mic is gone — using the system default.', true);
+      console.error(err);
+      return startCamera();
+    }
     toast('Camera/mic blocked. Grant permission and reload. Needs https or localhost.', true);
     console.error(err);
   }
@@ -3310,13 +3555,71 @@ function drawSnapGuides(){
   ctx.restore();
 }
 
+/* ============================================================
+   PAN EFFECT — one slow move across the background, then it stops.
+
+   Travels once in the chosen direction over the set duration and holds there.
+   Nothing reverses: a pan that comes back reads as a mistake rather than a move.
+
+   Smoothstep rather than linear, so it starts from rest and settles into the
+   stop instead of snapping into and out of motion at both ends.
+
+   Direction names describe where the VIEW travels — "right" reveals what's to the
+   right of frame — which is how camera moves are normally described.
+
+   The phase resets when a take starts, so every take opens on the same framing.
+   Two takes shot a minute apart would otherwise begin mid-move and refuse to cut
+   together, which matters when the edit is assembled in-camera.
+   ============================================================ */
+let mediaPanT0 = performance.now();
+const panIsVertical = () => S.mediaPanDir === 'u' || S.mediaPanDir === 'd';
+const panIsOn = () => S.mediaPanDir !== 'off' && S.mediaPanAmt > 0;
+
+/* Where the move is, as -0.5 .. +0.5 (centred, so it ends travel-distance away
+   from where it began). Sign already carries the direction. */
+function mediaPanPhase(){
+  if (!panIsOn()) return 0;
+  const dur = Math.max(1, S.mediaPanDur);
+  let t = (performance.now() - mediaPanT0) / 1000;
+  // While framing, replay the move on a loop so it can actually be judged. A
+  // take always gets the single one-way move.
+  if (!S.recording) t = t % (dur + 1.5);
+  const prog = clamp(t / dur, 0, 1);              // holds at 1 once it arrives
+  const e = prog * prog * (3 - 2 * prog);         // smoothstep: still at both ends
+  const v = e - 0.5;
+  return (S.mediaPanDir === 'l' || S.mediaPanDir === 'u') ? -v : v;
+}
+
+/* A cover-crop only leaves slack on ONE axis, and none on the other: a 1920x1080
+   background in a wide split panel has 705px to move sideways and exactly 0px to
+   move vertically. So "pan down" on a landscape background is a no-op no matter
+   what the slider says.
+   Zoom in just enough to open up room on the axis being panned, and only when
+   that axis is short of it. Capped, because past a point you're cropping the
+   shot to death for the sake of a move. */
+const PAN_MIN_ROOM = 0.30;      // want at least 30% of a frame to travel through
+const PAN_MAX_ZOOM = 1.45;
+function mediaPanZoom(sw, sh, dw, dh){
+  if (!panIsOn()) return 1;
+  const s0 = Math.max(dw/sw, dh/sh);
+  const vert = panIsVertical();
+  const crop  = vert ? dh/s0 : dw/s0;             // source px the window covers
+  const total = vert ? sh : sw;
+  const want  = PAN_MIN_ROOM * crop;
+  if (total - crop >= want) return 1;             // already room to move
+  if (total <= want) return PAN_MAX_ZOOM;         // can't get there; give what we can
+  return clamp(crop / (total - want), 1, PAN_MAX_ZOOM);
+}
+
 /* draw imported media (image static / video frame) covering a region */
-function drawMedia(dx, dy, dw, dh, panX, panY){
+function drawMedia(dx, dy, dw, dh, panX, panY, panFx){
   const _t0 = performance.now();
-  try { drawMediaInner(dx, dy, dw, dh, panX, panY); }
+  try { drawMediaInner(dx, dy, dw, dh, panX, panY, panFx); }
   finally { PROF.media += performance.now() - _t0; }
 }
-function drawMediaInner(dx, dy, dw, dh, panX, panY){
+/* panFx: apply the automatic pan. Only the BACKGROUND uses it — the media inside
+   a PiP box shouldn't drift. */
+function drawMediaInner(dx, dy, dw, dh, panX, panY, panFx){
   if (!S.hasMedia) { ctx.fillStyle = '#0e0e10'; ctx.fillRect(dx,dy,dw,dh); return; }
   let src, sw, sh;
   if (S.mediaKind === 'image'){ src = importImg; sw = importImg.naturalWidth; sh = importImg.naturalHeight; }
@@ -3331,17 +3634,31 @@ function drawMediaInner(dx, dy, dw, dh, panX, panY){
     const s2 = Math.min(dw/sw, dh/sh);
     const drawW = sw*s2, drawH = sh*s2;
     const slackX = dw - drawW, slackY = dh - drawH;
-    const x = dx + slackX/2 + (panX||0) * slackX/2;
-    const y = dy + slackY/2 + (panY||0) * slackY/2;
+    let fx = 0, fy = 0;
+    if (panFx && panIsOn()){
+      // in fit mode the room to move IS the letterbox gap; no zoom, that would
+      // defeat the point of showing the whole frame
+      const t = mediaPanPhase() * 2 * (S.mediaPanAmt / 100);
+      if (panIsVertical()) fy = t; else fx = t;
+    }
+    const x = dx + slackX/2 + clamp((panX||0) + fx, -1, 1) * slackX/2;
+    const y = dy + slackY/2 + clamp((panY||0) + fy, -1, 1) * slackY/2;
     ctx.drawImage(src, x, y, drawW, drawH);
     return;
   }
 
   // 'fill' — cover-crop: fills the region, trims whatever overflows
-  const srcScale = Math.max(dw/sw, dh/sh);
+  const srcScale = Math.max(dw/sw, dh/sh) * (panFx ? mediaPanZoom(sw, sh, dw, dh) : 1);
   const cropW = dw/srcScale, cropH = dh/srcScale;
-  let cropX = (sw-cropW)/2 * (1 + (panX||0));
-  let cropY = (sh-cropH)/2 * (1 + (panY||0));
+  let px = panX || 0, py = panY || 0;
+  if (panFx && panIsOn()){
+    // The pan is expressed as a fraction of the slack, and ±1 is the whole of
+    // it — so 100% travels the full length of the image, not half of it.
+    const t = mediaPanPhase() * 2 * (S.mediaPanAmt / 100);
+    if (panIsVertical()) py = clamp(py + t, -1, 1); else px = clamp(px + t, -1, 1);
+  }
+  let cropX = (sw-cropW)/2 * (1 + px);
+  let cropY = (sh-cropH)/2 * (1 + py);
   cropX = clamp(cropX, 0, sw-cropW);
   cropY = clamp(cropY, 0, sh-cropH);
   ctx.drawImage(src, cropX, cropY, cropW, cropH, dx, dy, dw, dh);
@@ -3387,7 +3704,7 @@ function draw_normal(){
 function draw_split(){
   const { w, h } = canvasDims;
   const divY = Math.round(h * S.splitDivider);
-  drawMedia(0, 0, w, divY, S.splitTopPanX, S.splitTopPanY);          // top = imported
+  drawMedia(0, 0, w, divY, S.splitTopPanX, S.splitTopPanY, true);    // top = imported
   drawCam(0, divY, w, h - divY, { panX:S.splitBotPanX, panY:S.splitBotPanY, scale:S.camScale }); // bottom = cam
   // divider line
   ctx.fillStyle = 'rgba(255,255,255,.18)';
@@ -3430,7 +3747,7 @@ function draw_pip(){
     drawMedia(box.x, box.y, box.w, box.h, 0, 0);
     ctx.restore();
   } else {
-    drawMedia(0, 0, w, h, 0, 0);                  // imported fills canvas
+    drawMedia(0, 0, w, h, 0, 0, true);            // imported fills canvas
     drawPipShadow(box);
     // cover-cropped cam, pannable inside its box
     drawCam(box.x, box.y, box.w, box.h, { fit:'cover', radius:box.r, panX:S.camPanX, panY:S.camPanY, scale:S.camScale });
@@ -3753,7 +4070,167 @@ function avcCandidates(w, h, mbps){
   return fits.concat(rest).map(L => L.codec);          // best fit first, then anything
 }
 
-let hwProbe = { key:'', codec:null, accel:'', reason:'' };
+/* ============================================================
+   RATE CONTROL — ours, not the browser's.
+
+   Chrome can hand WebCodecs an NVENC session configured in a degraded mode: its
+   own rate control then caps output near 8 Mbps whatever bitrate is asked for,
+   and opens every encoder at QP 51 — the worst quality H.264 has — climbing back
+   over about a second. Measured on this app's own takes: 4K asked for 64 Mbps,
+   got 6.7, and every take (and every cut in an export) started visibly blocky.
+   It is per browser session and invisible from script; the same code in a
+   fresh session encodes perfectly.
+
+   Constant-QP mode sidesteps all of it — the encoder just encodes at the QP it is
+   told, there is no rate controller left to misbehave — so the bitrate target is
+   met here instead, by choosing that QP per frame.
+
+   The controller is model-based rather than an integrator. Output arrives in
+   bursts during export (the encoder runs far ahead of its output), and a loop
+   that nudges QP from recent sizes overshoots on that lag: measured, it swung
+   QP 18 → 39 → 21 within three seconds. Instead each chunk is normalised by the
+   QP it was actually encoded at — H.264 size roughly doubles per 6 QP down — so
+   the window describes the CONTENT, not the history of QP choices, and the QP
+   that would hit the target falls straight out of it. Lag then only delays the
+   answer; it cannot make it oscillate.
+
+   A keyframe or a hard cut simply costs what it costs at the current QP, which
+   is the whole point: nothing is squeezed into an average-frame budget.
+   ============================================================ */
+function makeQpRateControl(w, h, fps, mbps){
+  const QP_MIN = 10, QP_MAX = 42;
+  const target = mbps * 1e6 / 8 / fps;                  // bytes per frame
+  // Opening guess from bits-per-pixel, calibrated on real takes (QP 20 ≈ 0.25 bpp
+  // at 1080×1920, ≈ 0.13 at 4K — bigger frames compress better per pixel). It
+  // only has to be close: the model corrects it within a few frames. Biased two
+  // steps toward quality, so a wrong guess costs a few extra kilobytes up front
+  // rather than a soft first second — the very thing this exists to prevent.
+  const px = w * h, bpp = mbps * 1e6 / (px * fps), ref = 0.25 * Math.sqrt(2073600 / px);
+  let qp = clamp(Math.round(20 - 6 * Math.log2(bpp / ref)) - 2, 14, 30);
+  const used = new Map();                                // chunk timestamp → QP it was given
+  const win = [];                                        // sizes normalised to QP 0
+  return {
+    get qp(){ return qp; },
+    qpFor(ts){
+      used.set(ts, qp);
+      if (used.size > 600) used.delete(used.keys().next().value);   // dropped frames never report back
+      return qp;
+    },
+    onChunk(bytes, ts){
+      const q = used.get(ts);
+      if (q === undefined) return;
+      used.delete(ts);
+      win.push(bytes * Math.pow(2, q / 6));
+      if (win.length > fps * 2) win.shift();             // ~2s: spans a whole keyframe interval
+      if (win.length < 6) return;
+      let sum = 0; for (const v of win) sum += v;
+      const ideal = 6 * Math.log2((sum / win.length) / target);
+      // One step per chunk at most, so a single odd frame can't jolt quality.
+      qp = clamp(qp + clamp(Math.round(ideal) - qp, -1, 1), QP_MIN, QP_MAX);
+    },
+  };
+}
+async function qpModeSupported(cfg){
+  try {
+    const r = await VideoEncoder.isConfigSupported(Object.assign({}, cfg, { bitrateMode:'quantizer', bitrate:undefined }));
+    return !!(r && r.supported);
+  } catch(e){ return false; }
+}
+
+/* ============================================================
+   RGB → NV12 for export, on the GPU.
+
+   Handing the encoder canvas RGB leaves the RGB→YUV conversion to the browser,
+   and what comes out depends on the session: a healthy one writes limited-range
+   BT.709 tagged with the sRGB transfer; a degraded one writes FULL-range data and
+   tags it full. Chrome's own player honours either, which is why the editor looks
+   right — but full-range H.264 is the classic thing players, editors and upload
+   pipelines get wrong: they read 0–255 as 16–235, crushing the shadows and
+   clipping the highlights. That was the "export changes the exposure" report.
+
+   So the app does the conversion itself: limited-range BT.709, the broadcast
+   standard every player assumes, identical in every browser session. Two tiny
+   passes — luma, and 2×2-averaged chroma — each packed four samples per RGBA
+   pixel so a single readPixels returns the exact NV12 byte layout. About 3ms a
+   frame at 1080×1920.
+   ============================================================ */
+const BT709_LIMITED = { primaries:'bt709', transfer:'bt709', matrix:'bt709', fullRange:false };
+function makeNV12Converter(W, H){
+  if (W % 4 || H % 2) return null;                       // packing needs these
+  let cv, gl;
+  try {
+    cv = new OffscreenCanvas(W / 4, H);
+    gl = cv.getContext('webgl2', { antialias:false, premultipliedAlpha:false, alpha:true });
+  } catch(e){ return null; }
+  if (!gl) return null;
+  const VS = `#version 300 es
+    void main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
+  // texelFetch, not sampling: exact source pixels, no filtering surprises.
+  const FS_Y = `#version 300 es
+    precision highp float; uniform sampler2D s; out vec4 o;
+    float Y(ivec2 p){ vec3 c = texelFetch(s, p, 0).rgb;
+      return (16.0 + 219.0 * dot(c, vec3(0.2126, 0.7152, 0.0722))) / 255.0; }
+    void main(){ ivec2 q = ivec2(gl_FragCoord.xy); int x = q.x * 4;
+      o = vec4(Y(ivec2(x, q.y)), Y(ivec2(x + 1, q.y)), Y(ivec2(x + 2, q.y)), Y(ivec2(x + 3, q.y))); }`;
+  const FS_UV = `#version 300 es
+    precision highp float; uniform sampler2D s; out vec4 o;
+    vec2 UV(int cx, int cy){ ivec2 b = ivec2(cx * 2, cy * 2);
+      vec3 c = (texelFetch(s, b, 0).rgb + texelFetch(s, b + ivec2(1, 0), 0).rgb +
+                texelFetch(s, b + ivec2(0, 1), 0).rgb + texelFetch(s, b + ivec2(1, 1), 0).rgb) * 0.25;
+      return vec2(128.0 + 224.0 * dot(c, vec3(-0.1146, -0.3854, 0.5)),
+                  128.0 + 224.0 * dot(c, vec3(0.5, -0.4542, -0.0458))) / 255.0; }
+    void main(){ ivec2 q = ivec2(gl_FragCoord.xy);
+      o = vec4(UV(q.x * 2, q.y), UV(q.x * 2 + 1, q.y)); }`;
+  const prog = fs => {
+    const p = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]){
+      const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+      gl.attachShader(p, sh);
+    }
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  };
+  let pY, pUV;
+  try { pY = prog(FS_Y); pUV = prog(FS_UV); } catch(e){ console.warn('[meatcord] NV12 shaders failed:', e); return null; }
+  const src = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, src);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const target = (w, h) => {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
+    const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    return f;
+  };
+  const fbY = target(W / 4, H), fbUV = target(W / 4, H / 2);
+  const buf = new Uint8Array(W * H * 3 / 2);
+  const yBytes = buf.subarray(0, W * H), uvBytes = buf.subarray(W * H);
+  const convert = (source, timestamp, duration) => {
+    gl.bindTexture(gl.TEXTURE_2D, src);
+    // Texture row 0 = the image's TOP row, and readPixels returns framebuffer row 0
+    // first, so buffer row r is image row r with no flip anywhere.
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    gl.useProgram(pY);  gl.bindFramebuffer(gl.FRAMEBUFFER, fbY);  gl.viewport(0, 0, W / 4, H);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.readPixels(0, 0, W / 4, H, gl.RGBA, gl.UNSIGNED_BYTE, yBytes);
+    gl.useProgram(pUV); gl.bindFramebuffer(gl.FRAMEBUFFER, fbUV); gl.viewport(0, 0, W / 4, H / 2);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.readPixels(0, 0, W / 4, H / 2, gl.RGBA, gl.UNSIGNED_BYTE, uvBytes);
+    return new VideoFrame(buf, { format:'NV12', codedWidth:W, codedHeight:H, timestamp, duration,
+                                 colorSpace: BT709_LIMITED });        // the buffer is copied here
+  };
+  convert.dispose = () => { try { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch(e){} };
+  return convert;
+}
+
+let hwProbe = { key:'', codec:null, accel:'', reason:'', qp:false };
 /* What the encoder will actually be handed.
    Canvas modes encode the composited canvas, so that's outputDims. Normal mode
    encodes the camera's OWN frames untouched (that's what keeps its audio and
@@ -3780,7 +4257,21 @@ async function probeHwEncoder(){
   // checkExportWarning() synchronously. Without a pending flag that window reads
   // as "no hardware" and flashes a false 'software VP8' warning on every single
   // quality / frame-rate / bitrate change.
-  hwProbe = { key, codec:null, accel:'', reason:'', pending:true };
+  //
+  // Each probe fills in its OWN object and only ever writes to that. Probes are
+  // async and overlap whenever settings change in quick succession (Split then
+  // 4K, say); writing through the shared `hwProbe` after an await let a stale
+  // 1080p probe drop its level-4.1 codec into the newer 4K probe's answer, and the
+  // take then died on its first frame with "coded area exceeds AVC level 4.1".
+  // A superseded probe now just finishes into an object nobody reads.
+  const mine = { key, codec:null, accel:'', reason:'', pending:true, qp:false };
+  hwProbe = mine;
+  const superseded = () => hwProbe !== mine;
+  const finish = () => {
+    mine.pending = false;
+    if (!superseded()) checkExportWarning();          // the probe is async; refresh once it lands
+    return mine.codec;
+  };
 
   // Name what's actually missing. "No GPU encoder" is a useless thing to be told
   // when the real answer is that this browser doesn't expose the API at all.
@@ -3790,11 +4281,9 @@ async function probeHwEncoder(){
   if (!('MediaStreamTrackProcessor' in window)) missing.push('MediaStreamTrackProcessor');
   if (typeof Mp4Muxer === 'undefined')          missing.push('Mp4Muxer');
   if (missing.length){
-    hwProbe.reason = 'this browser has no ' + missing.join(' / ');
-    hwProbe.pending = false;
-    console.warn('[meatcord] hardware recording unavailable:', hwProbe.reason);
-    checkExportWarning();
-    return null;
+    mine.reason = 'this browser has no ' + missing.join(' / ');
+    console.warn('[meatcord] hardware recording unavailable:', mine.reason);
+    return finish();
   }
 
   const dims  = hwTargetDims();
@@ -3812,24 +4301,26 @@ async function probeHwEncoder(){
   };
 
   for (const c of cands){
-    if (hwProbe.key !== key) return hwProbe.codec;      // a newer probe owns the flag now
-    if (await tryOne(c, 'prefer-hardware')){ hwProbe.codec = c; hwProbe.accel = 'prefer-hardware'; break; }
+    if (superseded()) return finish();
+    if (await tryOne(c, 'prefer-hardware')){ mine.codec = c; mine.accel = 'prefer-hardware'; break; }
   }
-  if (!hwProbe.codec){
+  if (!mine.codec){
     // Even a software H.264 through WebCodecs beats MediaRecorder's VP8: same
     // muxer, same MP4 out, and it still leaves the compositor more headroom.
     for (const c of cands){
-      if (hwProbe.key !== key) return hwProbe.codec;
-      if (await tryOne(c, 'no-preference')){ hwProbe.codec = c; hwProbe.accel = 'no-preference'; break; }
+      if (superseded()) return finish();
+      if (await tryOne(c, 'no-preference')){ mine.codec = c; mine.accel = 'no-preference'; break; }
     }
   }
-  if (!hwProbe.codec){
-    hwProbe.reason = 'no H.264 encoder accepted '+dims.w+'\u00d7'+dims.h+' at '+mbps+' Mbps';
-    console.warn('[meatcord] hardware recording unavailable:', hwProbe.reason, 'tried:', cands);
+  if (mine.codec && !superseded()){
+    mine.qp = await qpModeSupported({ codec:mine.codec, width:dims.w, height:dims.h,
+      framerate:S.recFps, hardwareAcceleration:mine.accel, latencyMode:'realtime' });
   }
-  hwProbe.pending = false;
-  checkExportWarning();          // the probe is async; refresh once it lands
-  return hwProbe.codec;
+  if (!mine.codec){
+    mine.reason = 'no H.264 encoder accepted '+dims.w+'×'+dims.h+' at '+mbps+' Mbps';
+    console.warn('[meatcord] hardware recording unavailable:', mine.reason, 'tried:', cands);
+  }
+  return finish();
 }
 
 function hwReady(){ return !!hwProbe.codec && hwProbe.key === hwKey(); }
@@ -3848,8 +4339,27 @@ function hwEnsureProbed(){
   Promise.resolve().then(() => { hwProbeQueued = false; probeHwEncoder(); });
 }
 
+/* Hand an encoded chunk to the muxer even when the browser left its duration blank.
+   Chrome 157 stopped filling in EncodedVideoChunk.duration for frames that were
+   created without one (canvas frames, camera frames), and mp4-muxer rejects a null
+   duration outright. Every frame of every take was being thrown away, the muxer
+   then had no video track to write, and the take came out as "failed to encode".
+   The muxer only uses the duration for a track's LAST sample (the rest come from
+   timestamp deltas), so one nominal frame/packet length is exactly right. */
+function muxChunk(muxer, kind, c, m, fallbackUs){
+  if (c.duration != null && Number.isFinite(c.duration)){
+    return kind === 'video' ? muxer.addVideoChunk(c, m) : muxer.addAudioChunk(c, m);
+  }
+  const data = new Uint8Array(c.byteLength);
+  c.copyTo(data);
+  const dur = Math.max(0, Math.round(fallbackUs || 0));
+  return kind === 'video' ? muxer.addVideoChunkRaw(data, c.type, c.timestamp, dur, m)
+                          : muxer.addAudioChunkRaw(data, c.type, c.timestamp, dur, m);
+}
+
 let hwRec = null;
-let recImportStart = null;       // survives to stop time on the async hw path
+let lastHwError = '';            // why the last hardware take failed, for the toast
+let recImportStart = null;      // survives to stop time on the async hw path
 
 function hwStartRecording(){
   // NORMAL records the camera's own tracks; SPLIT/PiP records the canvas plus the
@@ -3867,7 +4377,7 @@ function hwStartRecording(){
   const sr    = isRaw ? (track.getSettings().sampleRate || audioCtx.sampleRate) : audioCtx.sampleRate;
   const chans = isRaw ? (track.getSettings().channelCount || 1) : 2;
 
-  let muxer, venc, aenc, reader;
+  let muxer, venc, aenc, reader, rc = null;
   try {
     const { Muxer, ArrayBufferTarget } = Mp4Muxer;
     muxer = new Muxer({
@@ -3881,15 +4391,21 @@ function hwStartRecording(){
       firstTimestampBehavior: 'offset',
     });
     const onErr = e => { if (hwRec) hwRec.err = hwRec.err || e; console.error('hw record:', e); };
-    venc = new VideoEncoder({ output:(c,m)=>{ try{ muxer.addVideoChunk(c,m); }catch(e){ onErr(e); } }, error:onErr });
-    venc.configure({
-      codec: hwProbe.codec, width:dims.w, height:dims.h,
-      bitrate: Math.round(recordBitrateMbps()*1e6), framerate:S.recFps,
+    // Constant-QP with our own controller where the encoder offers it — see RATE
+    // CONTROL. The browser's rate control is the fallback, not the default.
+    rc = hwProbe.qp ? makeQpRateControl(dims.w, dims.h, S.recFps, recordBitrateMbps()) : null;
+    const vDurUs = 1e6 / S.recFps;
+    venc = new VideoEncoder({ output:(c,m)=>{ if (rc) rc.onChunk(c.byteLength, c.timestamp);
+      try{ muxChunk(muxer, 'video', c, m, vDurUs); }catch(e){ onErr(e); } }, error:onErr });
+    const vcfg = {
+      codec: hwProbe.codec, width:dims.w, height:dims.h, framerate:S.recFps,
       hardwareAcceleration: hwProbe.accel || 'no-preference',
       latencyMode:'realtime',               // live capture: no lookahead delay
       avc:{ format:'avc' },
-    });
-    aenc = new AudioEncoder({ output:(c,m)=>{ try{ muxer.addAudioChunk(c,m); }catch(e){ onErr(e); } }, error:onErr });
+    };
+    venc.configure(rc ? Object.assign(vcfg, { bitrateMode:'quantizer' })
+                      : Object.assign(vcfg, { bitrate: Math.round(recordBitrateMbps()*1e6) }));
+    aenc = new AudioEncoder({ output:(c,m)=>{ try{ muxChunk(muxer, 'audio', c, m, 1024 * 1e6 / sr); }catch(e){ onErr(e); } }, error:onErr });
     aenc.configure({ codec:'mp4a.40.2', sampleRate:sr, numberOfChannels:chans, bitrate:192000 });
     reader = new MediaStreamTrackProcessor({ track }).readable.getReader();
   } catch(e){
@@ -3899,7 +4415,7 @@ function hwStartRecording(){
     return false;
   }
 
-  hwRec = { muxer, venc, aenc, reader, vReader:null, t0:performance.now(), lastKey:-1e9,
+  hwRec = { muxer, venc, aenc, reader, rc, vReader:null, t0:performance.now(), lastKey:-1e9,
             frames:0, skipped:0, err:null, stopping:false,
             isRaw, look: isRaw ? snapshotLook() : null };
 
@@ -3924,7 +4440,7 @@ function hwStartRecording(){
           if (R.venc.encodeQueueSize > 6){ R.skipped++; frame.close(); continue; }
           const nowMs = performance.now();
           const key = (nowMs - R.lastKey) >= 2000;
-          try { R.venc.encode(frame, { keyFrame:key }); if (key) R.lastKey = nowMs; R.frames++; }
+          try { R.venc.encode(frame, hwEncodeOpts(R, key, frame.timestamp)); if (key) R.lastKey = nowMs; R.frames++; }
           catch(e){ R.err = R.err || e; }
           frame.close();
         }
@@ -3947,6 +4463,12 @@ function hwStartRecording(){
   return true;
 }
 
+function hwEncodeOpts(R, key, ts){
+  const o = { keyFrame:key };
+  if (R.rc) o.avc = { quantizer: R.rc.qpFor(ts) };
+  return o;
+}
+
 /* Called once per composited frame while a hardware take is rolling. */
 function hwCaptureFrame(nowMs){
   const R = hwRec;
@@ -3957,8 +4479,9 @@ function hwCaptureFrame(nowMs){
   if (R.venc.encodeQueueSize > 6){ R.skipped++; return; }
   const key = (nowMs - R.lastKey) >= 2000;           // keyframe every 2s
   try {
-    const frame = new VideoFrame(canvas, { timestamp: Math.max(0, Math.round((nowMs - R.t0) * 1000)) });
-    R.venc.encode(frame, { keyFrame: key });
+    const ts = Math.max(0, Math.round((nowMs - R.t0) * 1000));
+    const frame = new VideoFrame(canvas, { timestamp: ts, duration: Math.round(1e6 / S.recFps) });
+    R.venc.encode(frame, hwEncodeOpts(R, key, ts));
     frame.close();
     if (key) R.lastKey = nowMs;
     R.frames++;
@@ -3976,8 +4499,12 @@ async function hwStopRecording(){
   try { if (R.venc.state !== 'closed') R.venc.close(); } catch(e){}
   try { if (R.aenc.state !== 'closed') R.aenc.close(); } catch(e){}
   let blob = null;
+  // Keep the FIRST thing that went wrong: a mux failure at the end is usually just
+  // the consequence of an earlier encoder/muxer error, and the toast should name
+  // the cause rather than the symptom.
+  lastHwError = R.err ? String(R.err.message || R.err) : '';
   try { R.muxer.finalize(); blob = new Blob([R.muxer.target.buffer], { type:'video/mp4' }); }
-  catch(e){ console.error('mux failed:', e); }
+  catch(e){ console.error('mux failed:', e); if (!lastHwError) lastHwError = String(e.message || e); }
   hwRec = null;
   return blob;
 }
@@ -3985,6 +4512,7 @@ async function hwStopRecording(){
 function startRecording(){
   if (S.recording || !S.camReady) return;
 
+  dismissJudge();                       // shooting again = the last take is a keeper
   // NORMAL = raw camera tracks (perfectly synced, canvas out of the record path).
   // SPLIT/PiP = canvas capture: needs the WebAudio mix AND full output resolution.
   const isRaw = (S.mode === MODES.NORMAL);
@@ -4001,6 +4529,7 @@ function startRecording(){
     recImportStart = (!isRaw && S.hasMedia && S.mediaKind==='video') ? importVid.currentTime : null;
     S.recording = true;
     S.recStart = performance.now();
+    mediaPanT0 = S.recStart;          // each take opens on the same framing
     takeFrames = 0;
     if (!isRaw && S.hasMedia && S.mediaKind === 'video'){ importVid.play().catch(()=>{}); S.importPlaying = true; }
     reflectRecordingUI(true);
@@ -4052,6 +4581,7 @@ function startRecording(){
   mediaRecorder.start();
   S.recording = true;
   S.recStart = performance.now();
+  mediaPanT0 = S.recStart;          // each take opens on the same framing
   takeFrames = 0;
 
   // Imported video only composites in Split/PiP; never let its audio leak into a
@@ -4077,7 +4607,8 @@ function stopRecording(){
     const skipped = hwRec.skipped;
     hwStopRecording().then(blob => {
       if (blob && blob.size) addClip(blob, dur, importStartT, wasRaw, rawLook, capFps);
-      else toast('That take failed to encode and was not saved.', true);
+      else toast('That take failed to encode and was not saved.' +
+                 (lastHwError ? ' (' + lastHwError + ')' : ''), true);
       if (skipped > 0){
         toast('Encoder fell behind on '+skipped+' frame'+(skipped>1?'s':'')+
               ' — lower Quality or capture bitrate.', true);
@@ -4133,6 +4664,7 @@ function addClip(blob, duration, importStart, raw, look, capFps){
     capFps: capFps || 0,        // frames/sec actually composited (canvas modes only; 0 = n/a)
   };
   S.clips.push(clip);
+  judgeClipId = clip.id;
   // Say it now, while the take can still be re-shot, rather than at export when
   // the damage is already baked into the clip.
   if (clip.capFps && clip.capFps < S.recFps * 0.85){
@@ -4160,6 +4692,7 @@ function undoClip(){
     try { importVid.currentTime = clip.importStart; } catch(e){}
     updateScrubPlayhead();
   }
+  judgeClipId = null;
   rebuildTimeline();
   refreshClipDependentUI();
   toast('Removed clip '+(S.clips.length+1));
@@ -4224,10 +4757,10 @@ function rebuildTimeline(){
     S.clips.forEach((clip, i) => {
       const pill = document.createElement('div');
       pill.className = 'pill';
-      pill.style.width = (34 + (clip.duration/maxDur)*120) + 'px';
       pill.dataset.i = i;
       pill.innerHTML =
-        '<span class="num">'+(i+1)+'</span>'+
+        '<span class="pt"></span>'+
+        '<span class="pinfo num"><b>Take '+(i+1)+'</b><i class="pdur"></i></span>'+
         '<div class="reorder">'+
           '<button data-act="left" '+(i===0?'disabled':'')+'>‹</button>'+
           '<button data-act="right" '+(i===S.clips.length-1?'disabled':'')+'>›</button>'+
@@ -4241,12 +4774,29 @@ function rebuildTimeline(){
   // patch thumbnails (cheap, no full rebuild)
   [...tl.querySelectorAll('.pill')].forEach(pill => {
     const i = +pill.dataset.i; const clip = S.clips[i];
-    if (clip && clip.thumb && pill.style.backgroundImage === ''){
-      pill.style.backgroundImage = 'linear-gradient(rgba(10,10,12,.35),rgba(10,10,12,.35)),url('+clip.thumb+')';
-      pill.style.backgroundSize = 'cover'; pill.style.backgroundPosition = 'center';
-    }
+    if (!clip) return;
+    const pt = pill.querySelector('.pt');
+    if (clip.thumb && pt && pt.style.backgroundImage === '') pt.style.backgroundImage = 'url('+clip.thumb+')';
+    const pd = pill.querySelector('.pdur');
+    if (pd) pd.textContent = fmt(effDur(clip)) + (clip.speed !== 1 ? ' · '+clip.speed+'×' : '');
   });
+  tl.scrollLeft = tl.scrollWidth;
+  renderJudge();
 }
+
+/* ---- keep / undo the take you just shot ---- */
+var judgeClipId = null;   // var: rebuildTimeline can run before this line during boot
+function renderJudge(){
+  const last = S.clips[S.clips.length-1];
+  const show = !!last && last.id === judgeClipId && !S.recording && !S.editOpen;
+  $('judge').classList.toggle('show', show);
+  if (!show) return;
+  $('judge-title').textContent = 'Take '+S.clips.length+' · just now';
+  $('judge-sub').textContent = fmt(effDur(last))+' · keep it?';
+}
+function dismissJudge(){ judgeClipId = null; renderJudge(); }
+$('judge-keep').addEventListener('click', dismissJudge);
+$('judge-undo').addEventListener('click', () => { dismissJudge(); undoClip(); });
 
 $('timeline').addEventListener('click', e => {
   const btn = e.target.closest('button[data-act]'); if (!btn) return;
@@ -4293,6 +4843,7 @@ function loadFile(file){
   } else if (file.type.startsWith('video/')){
     importVid.src = importObjectURL;
     importVid.onloadedmetadata = () => {
+      importVid.loop = S.mediaLoop;
       S.hasMedia = true; S.mediaKind = 'video';
       $('media-info').textContent = file.name+' · '+importVid.videoWidth+'×'+importVid.videoHeight+' · '+fmt(importVid.duration);
       $('video-tools').style.display = '';
@@ -4354,6 +4905,18 @@ function updateScrubPlayhead(){
 }
 importVid.addEventListener('timeupdate', updateScrubPlayhead);
 importVid.addEventListener('ended', () => { S.importPlaying=false; updateImpPlayBtn(); });
+
+/* Loop the background video. The element's own loop flag does the work, so the
+   restart happens inside the decoder with no gap and no 'ended' event — which
+   also means a take longer than the clip keeps moving instead of freezing on the
+   final frame. Undo's rewind still lands on where the take began, looped or not. */
+function setMediaLoop(on){
+  S.mediaLoop = !!on;
+  importVid.loop = S.mediaLoop;
+  $('imp-loop').classList.toggle('on', S.mediaLoop);
+  $('imp-loop-val').textContent = S.mediaLoop ? 'on — restarts at the end' : 'off — stops on last frame';
+}
+$('imp-loop').addEventListener('click', () => setMediaLoop(!S.mediaLoop));
 
 function updateImpPlayBtn(){ $('imp-play').textContent = S.importPlaying ? 'Pause preview' : 'Play preview'; }
 
@@ -4480,6 +5043,7 @@ function rebuildOffsets(){
 }
 function rebuildScrubMarks(){
   const marks = $('ed-scrub-marks'); marks.innerHTML = '';
+  rebuildEdTracks();
   if (pvTotal <= 0) return;
   pvClipOffsets.forEach((off, i) => {
     if (i === 0) return;
@@ -4488,6 +5052,65 @@ function rebuildScrubMarks(){
   });
 }
 
+
+/* ---- timeline editor: video + voice lanes, ruler ----
+   Block widths are each clip's share of the stitched running time, so a click
+   anywhere on the lanes maps through the same offsets the old scrub bar used. */
+function rebuildEdTracks(){
+  const vt = $('ed-vtrack'), at = $('ed-atrack'), ru = $('ed-ruler');
+  if (!vt) return;
+  vt.innerHTML = ''; at.innerHTML = ''; ru.innerHTML = '';
+  $('ed-count').textContent = S.clips.length+' clip'+(S.clips.length===1?'':'s');
+  if (pvTotal <= 0) return;
+  S.clips.forEach((clip, i) => {
+    const w = (effDur(clip)/pvTotal*100)+'%';
+    const vb = document.createElement('div');
+    vb.className = 'ed-vb'+(i===pvIndex?' on':''); vb.style.width = w; vb.dataset.i = i;
+    if (clip.thumb) vb.style.backgroundImage = 'url('+clip.thumb+')';
+    vb.innerHTML = '<span>'+(i+1)+(clip.speed!==1?' · '+clip.speed+'×':'')+'</span>';
+    vt.appendChild(vb);
+    const ab = document.createElement('div');
+    ab.className = 'ed-ab'+(i===pvIndex?' on':''); ab.style.width = w; ab.dataset.i = i;
+    ab.appendChild(document.createElement('canvas'));
+    at.appendChild(ab);
+  });
+  const step = pvTotal <= 12 ? 2 : pvTotal <= 40 ? 5 : pvTotal <= 120 ? 10 : pvTotal <= 300 ? 30 : 60;
+  for (let t = 0; t <= pvTotal + 0.001; t += step){
+    const sp = document.createElement('span');
+    sp.style.left = (t/pvTotal*100)+'%'; sp.textContent = fmt(t);
+    ru.appendChild(sp);
+  }
+  edSelLast = pvIndex;
+  requestAnimationFrame(() => S.clips.forEach((c, i) => drawEdWave(i)));
+}
+function drawEdWave(i){
+  const clip = S.clips[i]; if (!clip) return;
+  const env = waveCache.get(clip.blob);
+  if (!env){ computeWave(i).then(e => { if (e) drawEdWave(i); }).catch(()=>{}); return; }
+  const box = $('ed-atrack').children[i]; if (!box) return;
+  const cv = box.firstChild, cw = Math.max(1, box.clientWidth), ch = Math.max(1, box.clientHeight);
+  cv.width = cw; cv.height = ch;
+  const g = cv.getContext('2d'); g.clearRect(0,0,cw,ch);
+  const full = clip.duration || 1;
+  const lo = Math.floor(clip.trimStart/full*env.length), hi = Math.max(lo+1, Math.floor(clip.trimEnd/full*env.length));
+  const per = (hi-lo)/cw, mid = ch/2;
+  g.fillStyle = i===pvIndex ? 'rgba(255,59,71,.85)' : 'rgba(61,220,132,.7)';
+  for (let x=0; x<cw; x++){
+    const a = lo + Math.floor(x*per), b = Math.max(a+1, lo + Math.floor((x+1)*per));
+    let pk = 0; for (let k=a; k<b && k<hi; k++) if (env[k]>pk) pk = env[k];
+    const h = Math.max(1, pk*ch*0.85); g.fillRect(x, mid-h/2, 1, h);
+  }
+}
+var edSelLast = -1;
+function syncEdSelection(){
+  ['ed-vtrack','ed-atrack'].forEach(id => [...$(id).children].forEach((el, i) => el.classList.toggle('on', i===pvIndex)));
+  if (edSelLast === pvIndex) return;           // only recolour the two waves that changed
+  const prev = edSelLast; edSelLast = pvIndex;
+  if (prev >= 0) drawEdWave(prev);
+  drawEdWave(pvIndex);
+}
+window.addEventListener('resize', () => { if (S.editOpen) S.clips.forEach((c, i) => drawEdWave(i)); });
+
 function openEditor(){
   if (!S.clips.length || S.editOpen) return;
   if (S.recording) stopRecording();
@@ -4495,7 +5118,12 @@ function openEditor(){
   stopRenderLoop();                       // recorder RAF OFF
   rebuildBlobUrls(); rebuildOffsets(); rebuildScrubMarks();
   pvIndex = 0;
+  const expPanel = document.querySelector('[data-rail="export"]');
+  if (expPanel) $('ed-exp').appendChild(expPanel);      // export settings live beside the preview while editing
+  $('ed-title').textContent = S.draftName || 'Edit & preview';
+  renderJudge();
   $('editor').classList.add('open');
+  rebuildEdTracks();
   loadClip(0, true);
   startEditLoop();
 }
@@ -4507,6 +5135,9 @@ function closeEditor(){
   pvBlobUrls.forEach(u => { try{ URL.revokeObjectURL(u); }catch(e){} });
   pvBlobUrls = [];
   $('editor').classList.remove('open');
+  const expPanel = $('ed-exp').querySelector('[data-rail="export"]');
+  if (expPanel) $('side').appendChild(expPanel);
+  renderJudge();
   refitPreview();                         // window may have been resized while we were away
   startRenderLoop();                      // recorder RAF back ON
 }
@@ -4542,6 +5173,10 @@ function syncClipUI(){
   $('ed-clip-total').textContent = S.clips.length;
   $('ed-clip-total2') && ($('ed-clip-total2').textContent = S.clips.length);
   $('ed-range').textContent = fmt2(clip.trimStart)+' – '+fmt2(clip.trimEnd)+'s';
+  $('ed-in').textContent  = fmt2(clip.trimStart)+'s';
+  $('ed-out').textContent = fmt2(clip.trimEnd)+'s';
+  $('ed-len').textContent = effDur(clip).toFixed(1)+'s';
+  syncEdSelection();
   $('ed-move-l').disabled = pvIndex===0;
   $('ed-move-r').disabled = pvIndex===S.clips.length-1;
   // trim handles + dim
@@ -4988,7 +5623,7 @@ async function exportWebCodecs(clips, filename, opts){
   const setP   = f => setProgress(pBase + f*pSpan);
   setP(0);
 
-  let videoEncoder=null, audioEncoder=null, encErr=null;
+  let videoEncoder=null, audioEncoder=null, encErr=null, rc=null, toNV12=null;
   try {
     const SR = 48000, FPS = S.expFps;
     const raw = outputDims(S.expRes);
@@ -5044,16 +5679,31 @@ async function exportWebCodecs(clips, filename, opts){
     });
 
     const onEncErr = e => { encErr = encErr || e; };
-    videoEncoder = new VideoEncoder({ output:(c,m)=>{ try{ muxer.addVideoChunk(c,m); }catch(e){ onEncErr(e);} }, error:onEncErr });
+    // See RATE CONTROL and RGB → NV12 above: both exist because of what a
+    // degraded browser session does to exports. Each falls back to the old path
+    // on its own if the browser can't do it.
+    const expQp = await qpModeSupported({ codec:vcodec, width:dims.w, height:dims.h, framerate:FPS,
+                                          hardwareAcceleration:hwAccel, latencyMode:'quality' });
+    rc = expQp ? makeQpRateControl(dims.w, dims.h, FPS, S.expBitrate) : null;
+    toNV12 = makeNV12Converter(dims.w, dims.h);
+    videoEncoder = new VideoEncoder({ output:(c,m)=>{
+      if (rc) rc.onChunk(c.byteLength, c.timestamp);
+      // The YUV is ours, so the colour description is known rather than reported.
+      // Written into the MP4 regardless of what the encoder claims.
+      if (toNV12 && m && m.decoderConfig)
+        m = Object.assign({}, m, { decoderConfig: Object.assign({}, m.decoderConfig, { colorSpace: BT709_LIMITED }) });
+      try{ muxChunk(muxer, 'video', c, m, 1e6 / FPS); }catch(e){ onEncErr(e);} }, error:onEncErr });
     // Both of these are the spec defaults, stated explicitly because they matter
     // here and a hardware encoder path is exactly the kind of place a UA might
     // pick otherwise: 'quality' lets the encoder use full lookahead instead of the
     // low-delay mode a realtime capture would want (this is a file, we can afford
     // the delay), and 'variable' spends bits where the motion is.
-    videoEncoder.configure({ codec:vcodec, width:dims.w, height:dims.h, bitrate:vbr, framerate:FPS,
-                             hardwareAcceleration:hwAccel, latencyMode:'quality',
-                             bitrateMode:'variable', avc:{ format:'avc' } });
-    audioEncoder = new AudioEncoder({ output:(c,m)=>{ try{ muxer.addAudioChunk(c,m); }catch(e){ onEncErr(e);} }, error:onEncErr });
+    videoEncoder.configure(rc
+      ? { codec:vcodec, width:dims.w, height:dims.h, framerate:FPS,
+          hardwareAcceleration:hwAccel, latencyMode:'quality', bitrateMode:'quantizer', avc:{ format:'avc' } }
+      : { codec:vcodec, width:dims.w, height:dims.h, bitrate:vbr, framerate:FPS,
+          hardwareAcceleration:hwAccel, latencyMode:'quality', bitrateMode:'variable', avc:{ format:'avc' } });
+    audioEncoder = new AudioEncoder({ output:(c,m)=>{ try{ muxChunk(muxer, 'audio', c, m, 1024 * 1e6 / SR); }catch(e){ onEncErr(e);} }, error:onEncErr });
     audioEncoder.configure({ codec:acodec, sampleRate:SR, numberOfChannels:2, bitrate:192000 });
 
     // ----- AUDIO: render the entire timeline at once (trim + speed + concat +
@@ -5102,8 +5752,11 @@ async function exportWebCodecs(clips, filename, opts){
     const encodeAt = (globalIdx) => {
       if (encErr) return;
       try {
-        const frame = new VideoFrame(exCanvas, { timestamp: Math.round(globalIdx*frameDurUs), duration: Math.round(frameDurUs) });
-        videoEncoder.encode(frame, { keyFrame: (globalIdx % (FPS*2) === 0) });
+        const ts = Math.round(globalIdx*frameDurUs), dur = Math.round(frameDurUs);
+        const frame = toNV12 ? toNV12(exCanvas, ts, dur) : new VideoFrame(exCanvas, { timestamp: ts, duration: dur });
+        const eo = { keyFrame: (globalIdx % (FPS*2) === 0) };
+        if (rc) eo.avc = { quantizer: rc.qpFor(ts) };
+        videoEncoder.encode(frame, eo);
         frame.close();
       } catch(e){ encErr = encErr || e; }
     };
@@ -5290,6 +5943,7 @@ async function exportWebCodecs(clips, filename, opts){
   } finally {
     try { if (videoEncoder && videoEncoder.state!=='closed') videoEncoder.close(); } catch(e){}
     try { if (audioEncoder && audioEncoder.state!=='closed') audioEncoder.close(); } catch(e){}
+    if (toNV12) toNV12.dispose();
   }
 }
 
@@ -5804,7 +6458,7 @@ const blobDel   = k   => idbDo(ST_BLOBS, 'readwrite', st => st.delete(k));
    storage and restore the app into a state it was never in. */
 const DRAFT_KEYS = ['mode','ar','res','recFps','expFps','recBitrate','expRes','expBitrate',
   'mirror','fit','camScale','camPanX','camPanY','f','splitDivider','splitTopPanX','splitTopPanY',
-  'splitBotPanX','splitBotPanY','pip','pipSwap','mediaFit','micVol','importVol'];
+  'splitBotPanX','splitBotPanY','pip','pipSwap','mediaFit','mediaPanDir','mediaPanAmt','mediaPanDur','mediaLoop','micVol','importVol'];
 
 function draftSettings(){
   const o = {};
@@ -5891,6 +6545,7 @@ async function linkProjectFolder(){
     } else {
       toast('Projects folder linked: ' + dir.name);
     }
+    prefsFolderReady();
     updateDraftUI(); renderDraftList();
   } catch(e){ /* picker dismissed */ }
 }
@@ -5903,7 +6558,7 @@ async function restoreProjectFolder(){
   // re-requesting needs a user gesture — so only adopt it if still granted, and
   // otherwise surface a Reconnect button rather than failing silently later.
   const st = await fsPerm(handle, false);
-  if (st === 'granted') fsDir = handle;
+  if (st === 'granted'){ fsDir = handle; prefsFolderReady(); }
   else window.__fsPending = handle;
   updateDraftUI();
 }
@@ -5911,7 +6566,7 @@ async function reconnectProjectFolder(){
   const handle = window.__fsPending || (await blobGet(FS_HANDLE_KEY).catch(()=>null));
   if (!handle){ return linkProjectFolder(); }
   const st = await fsPerm(handle, true);     // called from a click, so this may prompt
-  if (st === 'granted'){ fsDir = handle; window.__fsPending = null;
+  if (st === 'granted'){ fsDir = handle; window.__fsPending = null; prefsFolderReady();
     toast('Reconnected: ' + handle.name); updateDraftUI(); renderDraftList(); }
   else toast('Folder access denied.', true);
 }
@@ -6123,6 +6778,12 @@ function reflectSettingsUI(){
   [...$('pip-ar').children].forEach(b => b.classList.toggle('on', b.dataset.par === S.pip.ar));
   setPipSwap(S.pipSwap);
   setMediaFit(S.mediaFit);
+  setMediaPan(S.mediaPanDir);
+  setMediaLoop(S.mediaLoop);
+  $('mediapan-amt').value = S.mediaPanAmt;
+  $('mediapan-amt-val').textContent = S.mediaPanAmt + '%';
+  $('mediapan-dur').value = S.mediaPanDur;
+  $('mediapan-dur-val').textContent = S.mediaPanDur + 's';
   $('filters').querySelectorAll('input[data-filter]').forEach(inp => {
     const k = inp.dataset.filter; inp.value = S.f[k];
     const v = S.f[k], lab = inp.closest('.field').querySelector('[data-fval]');
@@ -6130,6 +6791,7 @@ function reflectSettingsUI(){
   });
   if (micGain) micGain.gain.value = S.micVol;
   if (importGain) importGain.gain.value = S.importVol;
+  updateMicBtn();
 }
 
 async function deleteDraft(id){
@@ -6427,6 +7089,30 @@ $('imp-play').addEventListener('click', () => {
   else { importVid.pause(); S.importPlaying=false; }
   updateImpPlayBtn();
 });
+const PAN_DIRS = ['off','l','r','u','d'];
+const PAN_LABEL = { off:'off', l:'travels left', r:'travels right', u:'travels up', d:'travels down' };
+function setMediaPan(dir){
+  S.mediaPanDir = dir;
+  PAN_DIRS.forEach(d => $('mediapan-'+d).classList.toggle('on', d === dir));
+  $('mediapan-val').textContent = PAN_LABEL[dir] || 'off';
+  $('mediapan-amt-field').style.display = dir === 'off' ? 'none' : '';
+  mediaPanT0 = performance.now();     // restart the move so the change is visible
+}
+PAN_DIRS.forEach(d => $('mediapan-'+d).addEventListener('click', () => {
+  setMediaPan(d);
+  if (d !== 'off' && !S.hasMedia) toast('Nothing to pan yet \u2014 drop an image or video on the preview.');
+}));
+$('mediapan-amt').addEventListener('input', e => {
+  S.mediaPanAmt = +e.target.value;
+  $('mediapan-amt-val').textContent = S.mediaPanAmt + '%';
+  mediaPanT0 = performance.now();
+});
+$('mediapan-dur').addEventListener('input', e => {
+  S.mediaPanDur = +e.target.value;
+  $('mediapan-dur-val').textContent = S.mediaPanDur + 's';
+  mediaPanT0 = performance.now();
+});
+
 function setMediaFit(mode){
   S.mediaFit = mode;
   $('mediafit-fill').classList.toggle('on', mode === 'fill');
@@ -6578,7 +7264,29 @@ function syncRailForMode(){
   if (!show && openPanel === 'pip') showPanel('pip');
 }
 
-// Escape closes the flyout before anything else claims the key.
+/* Format chip: Frame + Quality live in a popover; the chip names the current pick. */
+function syncFmtLabel(){
+  const on = id => { const b = document.querySelector('#'+id+' .on'); return b ? b.textContent.trim() : ''; };
+  $('fmt-label').textContent = [on('ar-seg'), on('res-seg'), S.recFps+'fps'].filter(Boolean).join(' · ');
+}
+$('fmt-btn').addEventListener('click', e => {
+  e.stopPropagation();
+  const open = $('fmt').classList.toggle('open');
+  $('fmt-btn').setAttribute('aria-expanded', open);
+});
+document.addEventListener('click', e => {
+  if (!$('fmt').contains(e.target)){ $('fmt').classList.remove('open'); $('fmt-btn').setAttribute('aria-expanded', false); }
+});
+new MutationObserver(syncFmtLabel).observe($('fmt-pop'), { subtree:true, attributes:true, attributeFilter:['class'] });
+const recFpsBox = $('rec-fps');
+if (recFpsBox) new MutationObserver(syncFmtLabel).observe(recFpsBox, { subtree:true, attributes:true, attributeFilter:['class'] });
+syncFmtLabel();
+$('tb-export').addEventListener('click', () => { if (openPanel !== 'export') showPanel('export'); });
+
+// Escape closes the flyout (and the format popover) before anything else claims the key.
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('fmt').classList.contains('open')){ e.stopPropagation(); $('fmt').classList.remove('open'); }
+}, true);
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape' && openPanel && !S.editOpen){ e.stopPropagation(); showPanel(openPanel); }
 }, true);
@@ -6592,6 +7300,9 @@ $('edit-launch').addEventListener('click', openEditor);
 function toggleMic(){
   S.micEnabled=!S.micEnabled;
   if (micStream){ const at=micStream.getAudioTracks()[0]; if(at) at.enabled=S.micEnabled; }
+  updateMicBtn();
+}
+function updateMicBtn(){
   $('mic-btn').classList.toggle('muted', !S.micEnabled);
   $('mic-btn').title = S.micEnabled?'Mute mic (M)':'Unmute mic (M)';
 }
@@ -6623,6 +7334,8 @@ window.addEventListener('keydown', e => {
     else if (e.key==='ArrowRight'){ e.preventDefault(); loadClip(pvIndex+1,false); }
     else if (e.code==='Space'){ e.preventDefault(); edPlayPause(); }
     else if (e.key==='t' || e.key==='T'){ e.preventDefault(); autoTrim(e.shiftKey); }
+    else if (e.key==='s' || e.key==='S'){ e.preventDefault(); splitClip(); }
+    else if (e.key==='Delete'){ e.preventDefault(); deleteClip(); }
     return;
   }
   if (e.code==='Space'){ e.preventDefault(); toggleRecording(); }
@@ -6630,6 +7343,264 @@ window.addEventListener('keydown', e => {
   else if (e.key==='p' || e.key==='P'){ openEditor(); }
   else if ((e.ctrlKey||e.metaKey) && (e.key==='z'||e.key==='Z')){ e.preventDefault(); undoClip(); }
 });
+
+/* ============================================================
+   SETTINGS — the app opens the way you left it.
+
+   Kept in two places on purpose:
+     • localStorage, rewritten a moment after every change. Instant, needs no
+       permission, and is what an ordinary relaunch reads.
+     • meatcord-settings.json in the linked project folder, written alongside it.
+       Browser storage is per-origin and disposable — clearing site data or a new
+       browser profile wipes it. The file on disk is the copy that survives, and
+       it is plain JSON you can read, edit, back up or carry to another machine.
+
+   The disk copy is only READ when browser storage has nothing to say, so an old
+   file can never quietly undo a change made in the app.
+   ============================================================ */
+const PREFS_KEY  = 'meatcord.prefs';
+const PREFS_FILE = 'meatcord-settings.json';
+const PREFS_VER  = 1;
+
+/* Allow-list, same reasoning as DRAFT_KEYS: everything here describes how you
+   like to shoot. Nothing here describes the session you are in the middle of —
+   clips, draft ids, rAF handles and the recording flag stay out, because
+   restoring those would put the app into a state it was never actually in. */
+const PREF_KEYS = ['mode','ar','res','recFps','expFps','recBitrate','expRes','expBitrate',
+  'expResFollowsCapture','expFpsFollowsCapture','mirror','fit','camScale','camPanX','camPanY','f',
+  'splitDivider','splitTopPanX','splitTopPanY','splitBotPanX','splitBotPanY','pip','pipSwap',
+  'mediaFit','mediaPanDir','mediaPanAmt','mediaPanDur','mediaLoop',
+  'micEnabled','micVol','importVol','camDeviceId','micDeviceId'];
+
+/* Taken before boot touches anything, so it is the pristine set — used both as
+   the shape every loaded value is checked against and as Reset's target. */
+const PREF_DEFAULTS = (() => {
+  const o = {};
+  for (const k of PREF_KEYS) o[k] = (k==='f'||k==='pip') ? JSON.parse(JSON.stringify(S[k])) : S[k];
+  return o;
+})();
+
+/* A config file is a text file someone can edit, so nothing out of it is
+   trusted: a value has to match the shape of the default it replaces and sit in
+   range, or the default simply stays. */
+const PREF_ENUM = {
+  mode:Object.keys(MODES).map(k => MODES[k]), ar:Object.keys(ARS),
+  res:Object.keys(RES), expRes:Object.keys(RES),
+  recFps:[30,60], expFps:[30,60], fit:['cover','contain'], mediaFit:['fill','fit'],
+  mediaPanDir:['off','r','l','d','u'],
+};
+const PREF_RANGE = {
+  camScale:[0.25,8], camPanX:[-1,1], camPanY:[-1,1],
+  splitDivider:[0.05,0.95], splitTopPanX:[-1,1], splitTopPanY:[-1,1],
+  splitBotPanX:[-1,1], splitBotPanY:[-1,1],
+  mediaPanAmt:[0,100], mediaPanDur:[1,120],
+  micVol:[0,2], importVol:[0,2], expBitrate:[1,200],
+};
+const PIP_ARS = ['auto','16:9','9:16','1:1','4:3'];
+
+/* Out of range is REJECTED rather than clamped. Clamping a corrupt file leaves a
+   legal-but-absurd app — brightness at its maximum, a PiP box filling the frame —
+   and it is not obvious where that came from. Falling back to the default is both
+   recoverable and explainable. Hand-edited values inside the range are honoured
+   even when they are not one of the chips. */
+const inRange = (v, r) => (typeof v === 'number' && isFinite(v) && v >= r[0] && v <= r[1]);
+/* The filter and PiP sliders already declare their limits in the markup, so read
+   them from there instead of restating the numbers where they can drift apart. */
+function sliderRange(sel, fallback){
+  const el = document.querySelector(sel);
+  if (!el) return fallback;
+  const lo = parseFloat(el.min), hi = parseFloat(el.max);
+  return (isFinite(lo) && isFinite(hi)) ? [lo, hi] : fallback;
+}
+
+function prefClean(k, v, def){
+  if (k === 'recBitrate')
+    return v === 'auto' ? 'auto' : inRange(v, [1,200]) ? v : null;
+  if (k === 'f'){
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+    const o = JSON.parse(JSON.stringify(def));
+    for (const sub of Object.keys(o)){
+      const r = sliderRange('#filters input[data-filter="'+sub+'"]', [-400,400]);
+      if (inRange(v[sub], r)) o[sub] = v[sub];
+    }
+    return o;
+  }
+  if (k === 'pip'){
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+    const o = JSON.parse(JSON.stringify(def));
+    const wR = sliderRange('#pipsize', [10,60]), rR = sliderRange('#piprad', [0,50]);
+    if (inRange(v.x, [-0.5,1]))   o.x = v.x;
+    if (inRange(v.y, [-0.5,1]))   o.y = v.y;
+    if (inRange(v.w, [wR[0]/100, wR[1]/100]))      o.w = v.w;
+    if (inRange(v.radius, [rR[0]/100, rR[1]/100])) o.radius = v.radius;
+    if (PIP_ARS.indexOf(v.ar) >= 0) o.ar = v.ar;
+    return o;
+  }
+  const en = PREF_ENUM[k];
+  if (en) return en.indexOf(v) >= 0 ? v : null;
+  if (typeof def === 'boolean') return typeof v === 'boolean' ? v : null;
+  if (typeof def === 'number'){
+    const r = PREF_RANGE[k];
+    if (typeof v !== 'number' || !isFinite(v)) return null;
+    return (!r || inRange(v, r)) ? v : null;
+  }
+  if (typeof def === 'string') return (typeof v === 'string' && v.length <= 300) ? v : null;
+  return null;
+}
+
+let prefsFrom = 'defaults';            // 'defaults' | 'browser' | 'file'
+let prefsTimer = 0, prefsFileTimer = 0;
+
+function prefsSnapshot(){
+  const o = { app:'meatcord', version:PREFS_VER, savedAt:new Date().toISOString(),
+              obsUrl:(($('obs-url')||{}).value || ''), settings:{} };
+  for (const k of PREF_KEYS) o.settings[k] = (k==='f'||k==='pip') ? JSON.parse(JSON.stringify(S[k])) : S[k];
+  return o;
+}
+function prefsApply(o){
+  if (!o || typeof o !== 'object') return false;
+  const st = (o.settings && typeof o.settings === 'object') ? o.settings : null;
+  if (!st) return false;
+  let n = 0;
+  for (const k of PREF_KEYS){
+    if (st[k] === undefined) continue;
+    const v = prefClean(k, st[k], PREF_DEFAULTS[k]);
+    if (v !== null){ S[k] = v; n++; }
+  }
+  if (typeof o.obsUrl === 'string' && o.obsUrl && $('obs-url')) $('obs-url').value = o.obsUrl;
+  return n > 0;
+}
+
+function savePrefsNow(){
+  clearTimeout(prefsTimer); prefsTimer = 0;
+  const snap = prefsSnapshot();
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify(snap)); } catch(e){}
+  // The disk copy trails on purpose: one file handle per slider tick would be
+  // absurd, and it is a backup rather than the live store.
+  if (fsDir){
+    clearTimeout(prefsFileTimer);
+    prefsFileTimer = setTimeout(() => {
+      if (fsDir) fsWrite(fsDir, PREFS_FILE, JSON.stringify(snap, null, 2)).catch(()=>{});
+    }, 2500);
+  }
+}
+function savePrefs(){ if (!prefsTimer) prefsTimer = setTimeout(savePrefsNow, 400); }
+
+function loadPrefs(){
+  let raw = null;
+  try { raw = localStorage.getItem(PREFS_KEY); } catch(e){}
+  if (!raw) return false;
+  try {
+    if (prefsApply(JSON.parse(raw))){ prefsFrom = 'browser'; return true; }
+  } catch(e){}
+  return false;
+}
+
+/* Push a freshly loaded set through everything that reads from S. Same sequence
+   as opening a draft, because it is the same job. */
+function prefsRefreshApp(src){
+  prefsFrom = src;
+  reflectSettingsUI();
+  setMode(S.mode);
+  applyOutputDims();
+  rebuildFilters();
+  probeHwEncoder();
+  checkExportWarning();
+  updatePrefsUI();
+  savePrefsNow();
+}
+
+/* Only consulted when the browser had nothing — see the header note. */
+async function loadPrefsFromFolder(){
+  if (!fsDir || prefsFrom !== 'defaults') return false;
+  let o = null;
+  try {
+    const fh = await fsDir.getFileHandle(PREFS_FILE);
+    o = JSON.parse(await (await fh.getFile()).text());
+  } catch(e){ return false; }         // absent or unreadable is normal
+  if (!prefsApply(o)) return false;
+  prefsRefreshApp('file');
+  startCamera();
+  toast('Settings restored from ' + PREFS_FILE + '.');
+  return true;
+}
+function prefsFolderReady(){
+  loadPrefsFromFolder().catch(()=>{}).then(() => { updatePrefsUI(); savePrefsNow(); });
+}
+
+function updatePrefsUI(){
+  const st = $('prefs-state');
+  if (st) st.textContent = prefsFrom === 'file' ? 'loaded from a settings file'
+                         : prefsFrom === 'browser' ? 'restored from last time'
+                         : 'app defaults';
+  const w = $('prefs-where');
+  if (w) w.textContent = fsDir
+    ? ('Saved as you go, and mirrored to ' + PREFS_FILE + ' in ' + fsDir.name + '.')
+    : 'Saved as you go. Link a project folder in Drafts to also keep a copy on disk.';
+}
+
+async function exportPrefsFile(){
+  const txt = JSON.stringify(prefsSnapshot(), null, 2);
+  if (window.showSaveFilePicker){
+    try {
+      const h = await window.showSaveFilePicker({ id:'meatcord-settings', suggestedName:PREFS_FILE,
+        types:[{ description:'Meatcord settings', accept:{ 'application/json':['.json'] } }] });
+      const w = await h.createWritable(); await w.write(txt); await w.close();
+      toast('Settings file saved.');
+      return;
+    } catch(e){ if (e && e.name === 'AbortError') return; }   // fall through if the picker is missing
+  }
+  downloadBlob(new Blob([txt], { type:'application/json' }), PREFS_FILE);
+  toast('Settings file saved.');
+}
+
+async function importPrefsFile(){
+  let file = null;
+  if (window.showOpenFilePicker){
+    try {
+      const [h] = await window.showOpenFilePicker({ id:'meatcord-settings', multiple:false,
+        types:[{ description:'Meatcord settings', accept:{ 'application/json':['.json'] } }] });
+      file = await h.getFile();
+    } catch(e){ if (e && e.name === 'AbortError') return; }
+  }
+  if (!file){
+    file = await new Promise(res => {
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = 'application/json,.json';
+      inp.onchange = () => res(inp.files[0] || null);
+      inp.click();
+    });
+  }
+  if (!file) return;
+  try {
+    const o = JSON.parse(await file.text());
+    if (!prefsApply(o)){ toast('No settings found in that file.', true); return; }
+    prefsRefreshApp('file');
+    startCamera();                  // the file may name a different camera or mic
+    toast('Settings loaded from ' + file.name + '.');
+  } catch(e){ toast('That is not a settings file.', true); }
+}
+
+function resetPrefs(){
+  if (!confirm('Reset every setting to its default?\n\nClips and drafts are untouched.')) return;
+  prefsApply({ settings: PREF_DEFAULTS });
+  prefsRefreshApp('defaults');
+  startCamera();
+  toast('Settings reset.');
+}
+
+$('prefs-export').addEventListener('click', exportPrefsFile);
+$('prefs-import').addEventListener('click', importPrefsFile);
+$('prefs-reset').addEventListener('click', resetPrefs);
+
+/* One listener instead of a save call in fifty handlers — the capture phase
+   fires before the control's own handler, but the write is debounced, so by the
+   time it runs S already holds the new value. */
+['click','change','input'].forEach(t =>
+  document.addEventListener(t, savePrefs, true));
+/* Whatever is still pending must land before the tab goes away. */
+window.addEventListener('pagehide', savePrefsNow);
+document.addEventListener('visibilitychange', () => { if (document.hidden) savePrefsNow(); });
 
 /* ============================================================
    BOOT
@@ -6642,14 +7613,17 @@ window.addEventListener('keydown', e => {
   if (link && logo) logo.src = link.href;
 })();
 
+obsLoadSettings();          // legacy key; the prefs below win wherever both carry a value
+loadPrefs();
+reflectSettingsUI();
+updatePrefsUI();
 applyOutputDims();
 rebuildFilters();
 updateImpPlayBtn();
-obsLoadSettings();
 obsReflectStatus();
 refreshDevices();
 probeHwEncoder();
-setMode(MODES.NORMAL);
+setMode(S.mode);
 syncRailForMode();
 restoreProjectFolder().then(() => renderDraftList()).catch(()=>{});
 updateDraftUI();
@@ -6671,11 +7645,12 @@ startCamera();
 // expose a tiny bit for debugging in console
 window.__meatcord = {
   S, get clips(){ return S.clips; }, OBS, obsRequest,
-  get hwProbe(){ return hwProbe; }, get hwRec(){ return hwRec; }, probeHwEncoder, hwKey,
+  get hwProbe(){ return hwProbe; }, get hwRec(){ return hwRec; }, makeQpRateControl, makeNV12Converter, probeHwEncoder, hwKey,
   hwStartRecording, hwCaptureFrame, hwStopRecording, ensureAudio,
   get profile(){ return Object.assign({ measuredFps }, profAvg); },
   addClip, loadDraft, startNewDraft, draftAll, draftGet, saveDraftNow, renderDraftList,
   autoTrimClip, autoTrim,
+  prefsSnapshot, savePrefsNow, loadPrefs, resetPrefs, get prefsFrom(){ return prefsFrom; },
   linkProjectFolder, fsListDrafts, deleteDraft, get fsDir(){ return fsDir; }, set fsDir(d){ fsDir = d; },
 };
 
