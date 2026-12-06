@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.5.0 — Redesigned UI, saved settings, media loop and pan
 
 ### Added
 
