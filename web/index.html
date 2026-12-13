@@ -649,6 +649,216 @@
     .ed-transport .tcount{min-width:0}
     .t-vol{display:none}
   }
+
+  /* ============================================================
+     ANDROID LOOK (html.skin) — iPhone / iPad web app
+     Matches the Android app: drafts home, full-screen camera with labelled
+     round tools down the right, mode tabs over a big record button, a strip of
+     take thumbnails, and an editor with a filmstrip timeline, yellow trim
+     handles and bottom sheets. Colours are the Android ones: record red
+     rgb(255,69,69), accent yellow rgb(255,199,51), white 8% / 22% chips,
+     #151515 panels.
+     ============================================================ */
+  html.skin{
+    --sk-red:#ff4545; --sk-yellow:#ffc733; --sk-dim:rgba(255,255,255,.08); --sk-lit:rgba(255,255,255,.22);
+    --sk-sec:rgba(255,255,255,.55); --sk-panel:#151515; --sk-glass:rgba(42,42,42,.85);
+    --sk-font:-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, system-ui, sans-serif;
+    --sk-strip:78px;
+  }
+  html.skin body{background:#000; font-family:var(--sk-font)}
+  html.skin input[type=range]{accent-color:var(--sk-yellow)}
+  html.skin .sk-round{width:46px; height:46px; border-radius:50%; border:0; background:var(--sk-glass); color:#fff;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; flex:none; padding:0}
+  html.skin .sk-round svg{width:22px; height:22px}
+
+  /* ---------- recorder ---------- */
+  html.skin .app{display:block; position:fixed; inset:0; height:auto; background:#000}
+  html.skin .topbar{display:none}
+  html.skin .main{position:absolute; left:0; right:0; top:0; bottom:calc(var(--sk-strip) + env(safe-area-inset-bottom));
+    display:block; overflow:hidden; border-radius:0 0 22px 22px; background:#000}
+  html.skin .stage{position:absolute; inset:0; padding:0; background:#000; border:0}
+  html.skin .stage-canvas{border-radius:0 !important; box-shadow:none !important}
+  html.skin .stage-empty{color:var(--sk-sec)}
+  html.skin #sk-top{position:absolute; left:0; right:0; top:0; z-index:14; display:flex; align-items:center; gap:10px;
+    padding:calc(env(safe-area-inset-top) + 10px) 12px 0}
+  html.skin #sk-top .sk-topmid{flex:1; display:flex; justify-content:center; min-width:0}
+  html.skin #sk-top .sk-topgap{width:46px; flex:none}
+  html.skin #fmt{position:relative}
+  html.skin #fmt-btn{height:44px; border-radius:99px; border:0; background:var(--sk-glass); color:#fff; padding:0 18px;
+    font:800 16px var(--sk-font); letter-spacing:0; display:flex; align-items:center; gap:0}
+  html.skin #fmt-btn svg{display:none}
+  html.skin #fmt-label{display:flex; align-items:center; gap:12px; font:inherit}
+  html.skin #fmt-label i{width:1px; height:20px; background:rgba(255,255,255,.3)}
+  html.skin #fmt-label b{color:var(--sk-yellow); font-weight:800}
+  html.skin .fmt-pop{left:50%; transform:translateX(-50%); top:52px; right:auto; width:min(340px, 92vw);
+    background:var(--sk-panel); border:0; border-radius:18px; padding:14px}
+
+  /* right-hand tools: label then a round glass button, like the Android column */
+  html.skin .rail{position:absolute; right:10px; top:calc(env(safe-area-inset-top) + 66px); z-index:13; width:auto; height:auto;
+    background:none; border:0; padding:0; gap:8px; align-items:flex-end; overflow:visible; flex-direction:column; order:0}
+  html.skin .rail-gap{display:none}
+  html.skin .rail-btn{width:auto; height:auto; flex-direction:row-reverse; gap:12px; background:none !important; border:0 !important;
+    font:800 15px var(--sk-font); color:#fff; text-shadow:0 1px 6px rgba(0,0,0,.8); padding:0}
+  html.skin .rail-btn svg{width:46px; height:46px; padding:12px; box-sizing:border-box; border-radius:50%; background:var(--sk-glass);
+    flex:none; color:#fff; text-shadow:none}
+  html.skin .rail-btn.on svg, html.skin .rail-btn.lit svg{background:rgba(255,199,51,.3); color:var(--sk-yellow)}
+  html.skin .rail-btn[data-panel-btn="drafts"], html.skin .rail-btn[data-panel-btn="export"], html.skin .rail-btn[data-panel-btn="obs"]{display:none !important}
+  html.skin .rail .sk-extra{display:none}
+  html.skin .rail.more .sk-extra{display:flex}
+  html.skin .rail .sk-more svg{background:none; width:46px; height:30px; padding:4px 12px}
+  html.skin .rail.more .sk-more svg{transform:rotate(180deg)}
+  html.skin #rail-draft-dot{display:none}
+
+  /* panels open as a bottom sheet with a yellow tick */
+  html.skin .side.flyout{position:fixed; left:0; right:0; top:auto; bottom:0; width:auto; height:auto; max-height:62vh;
+    border:0; border-radius:22px 22px 0 0; background:var(--sk-panel); box-shadow:0 -10px 40px rgba(0,0,0,.6); z-index:40;
+    padding-bottom:env(safe-area-inset-bottom); overflow-y:auto}
+  html.skin .side.flyout .panel{background:transparent}
+  html.skin .side.flyout .panel-h{display:none}
+  html.skin .side.flyout .panel-body{padding:4px 18px 22px}
+  html.skin .sk-sheet-h{position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:12px; padding:14px 16px 10px 20px; background:var(--sk-panel)}
+  html.skin .sk-sheet-h span{flex:1; font:800 18px var(--sk-font)}
+  html.skin .sk-check{width:48px; height:48px; border-radius:50%; border:0; background:var(--sk-yellow); color:#000;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; flex:none}
+  html.skin .sk-check svg{width:24px; height:24px}
+  html.skin .btn, html.skin .chip, html.skin .seg button{border-radius:99px}
+  html.skin .btn.on, html.skin .chip.on{background:var(--sk-lit); border-color:transparent; color:#fff}
+
+  /* bottom: mode tabs, then undo / record / edit, then the take strip */
+  html.skin .footer{position:absolute; left:0; right:0; bottom:0; display:block; padding:0; min-height:0; background:none; border:0; z-index:15; pointer-events:none}
+  html.skin .footer > *{pointer-events:auto}
+  html.skin .sk-modes{position:absolute; left:0; right:0; bottom:calc(var(--sk-strip) + env(safe-area-inset-bottom) + 118px); display:flex; justify-content:center}
+  html.skin #mode-seg{background:none; border:0; gap:26px; padding:0}
+  html.skin #mode-seg button{background:none !important; border:0; color:rgba(255,255,255,.55); font:800 17px var(--sk-font);
+    padding:4px 2px 10px; position:relative; text-shadow:0 1px 6px rgba(0,0,0,.8); box-shadow:none}
+  html.skin #mode-seg button.on{color:#fff}
+  html.skin #mode-seg button.on::after{content:""; position:absolute; left:50%; bottom:0; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:#fff}
+  html.skin .footer .controls{position:absolute; left:0; right:0; bottom:calc(var(--sk-strip) + env(safe-area-inset-bottom) + 10px);
+    display:flex; justify-content:center; align-items:center; gap:0; padding:0; border:0; background:none}
+  html.skin .footer .controls .timer, html.skin #mic-btn, html.skin #edit-launch{display:none !important}
+  html.skin #undo-btn, html.skin #edit-btn{width:58px; height:58px; border-radius:50%; background:var(--sk-glass); border:0; color:#fff;
+    margin:0 34px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px}
+  html.skin #undo-btn svg, html.skin #edit-btn svg{width:22px; height:22px}
+  html.skin #undo-btn:disabled, html.skin #edit-btn:disabled{opacity:.35}
+  html.skin #sk-count{font:800 13px var(--sk-font); line-height:1}
+  html.skin .rec-btn{width:96px; height:96px; border:5px solid #fff; background:transparent; box-shadow:none; flex:none}
+  html.skin .rec-btn .core{background:var(--sk-red); width:80px; height:80px; border-radius:50%}
+  html.skin .rec-btn.recording .core{width:38px; height:38px; border-radius:9px}
+  html.skin .footer .timeline{position:absolute; left:0; right:0; bottom:0; height:calc(var(--sk-strip) + env(safe-area-inset-bottom));
+    padding:9px 10px calc(env(safe-area-inset-bottom) + 9px); gap:6px; display:flex; overflow-x:auto; overflow-y:hidden;
+    background:#000; border:0; scrollbar-width:none; align-items:stretch}
+  html.skin .footer .timeline::-webkit-scrollbar{display:none}
+  html.skin .tl-empty{color:var(--sk-sec); font:700 13px var(--sk-font); align-self:center; margin:0 auto}
+  html.skin .pill{position:relative; width:44px; min-width:44px; height:auto; padding:0; border-radius:8px; border:1.5px solid rgba(255,255,255,.35);
+    background:#222; overflow:hidden; flex:none; cursor:pointer}
+  html.skin .pill .pt{position:absolute; inset:0; width:auto; height:auto; border-radius:0}
+  html.skin .pill .pinfo{position:absolute; left:0; right:0; bottom:3px; text-align:center}
+  html.skin .pill .pinfo b, html.skin .pill .reorder, html.skin .pill .tip{display:none}
+  html.skin .pill .pdur{font:800 12px var(--sk-font); font-style:normal; color:#fff; text-shadow:0 1px 4px #000}
+  html.skin .judge{position:absolute; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top) + 66px);
+    bottom:auto; background:var(--sk-glass); border:0; border-radius:99px; z-index:16; white-space:nowrap}
+  html.skin .judge .btn{border-radius:99px}
+  html.skin .judge .btn.keep{background:var(--sk-yellow); border-color:var(--sk-yellow)}
+  html.skin .rec-hud{top:calc(env(safe-area-inset-top) + 14px); z-index:16}
+  html.skin.is-rec #sk-top, html.skin.is-rec .rail, html.skin.is-rec .sk-modes, html.skin.is-rec #undo-btn, html.skin.is-rec #edit-btn{visibility:hidden}
+  html.skin .warn-pill{top:auto; bottom:calc(var(--sk-strip) + 190px); max-width:80vw}
+  html.skin .toast{bottom:calc(env(safe-area-inset-bottom) + 110px)}
+
+  /* ---------- drafts home ---------- */
+  html.skin #home{position:fixed; inset:0; z-index:60; background:#000; display:none; overflow-y:auto;
+    padding:calc(env(safe-area-inset-top) + 34px) 20px calc(env(safe-area-inset-bottom) + 120px)}
+  html.skin #home.open{display:block}
+  #home h1{font:900 44px var(--sk-font); margin:0; letter-spacing:-.5px}
+  #home .hm-sub{font:700 16px var(--sk-font); color:var(--sk-sec); margin:6px 0 26px}
+  #home .hm-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:22px 14px}
+  #home .hm-card{cursor:pointer; min-width:0}
+  #home .hm-thumb{position:relative; aspect-ratio:9/16; border-radius:16px; overflow:hidden; background:#1c1c1c center/cover no-repeat;
+    border:1px solid rgba(255,255,255,.12)}
+  #home .hm-badge{position:absolute; left:8px; bottom:8px; padding:5px 9px; border-radius:9px; background:rgba(0,0,0,.55); font:800 13px var(--sk-font)}
+  #home .hm-menu{position:absolute; right:8px; top:8px; width:36px; height:36px; border-radius:50%; border:0; background:rgba(0,0,0,.55);
+    color:#fff; font:900 18px var(--sk-font); line-height:1; cursor:pointer}
+  #home .hm-name{font:800 15px var(--sk-font); margin:10px 0 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #home .hm-when{font:700 13px var(--sk-font); color:var(--sk-sec)}
+  #home .hm-empty{grid-column:1 / -1; color:var(--sk-sec); font:700 15px var(--sk-font); margin-top:30vh; text-align:center}
+  #home .hm-new{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom) + 26px);
+    height:62px; padding:0 34px; border-radius:99px; border:0; background:var(--sk-red); color:#fff; font:900 20px var(--sk-font);
+    display:flex; align-items:center; gap:12px; box-shadow:0 10px 30px rgba(0,0,0,.5); cursor:pointer; white-space:nowrap}
+  #home .hm-new svg{width:24px; height:24px}
+
+  /* ---------- editor ---------- */
+  html.skin .editor{background:#000; grid-template-rows:minmax(0,1fr) auto auto auto; grid-template-columns:minmax(0,1fr);
+    padding-bottom:env(safe-area-inset-bottom)}
+  html.skin .ed-top{position:absolute; left:0; right:0; top:0; z-index:5; background:none; border:0;
+    padding:calc(env(safe-area-inset-top) + 10px) 12px 0; display:flex; justify-content:space-between}
+  html.skin .ed-top h2, html.skin .ed-top .range{display:none}
+  html.skin #ed-back{height:44px; padding:0 18px; border-radius:99px; border:0; background:var(--sk-glass); color:#fff; font:800 17px var(--sk-font)}
+  html.skin #sk-export{height:44px; padding:0 22px; border-radius:99px; border:0; background:var(--sk-red); color:#fff; font:800 17px var(--sk-font); cursor:pointer}
+  html.skin .ed-upper{order:1; display:flex; min-height:0; border:0; overflow:hidden}
+  html.skin .ed-insp, html.skin .ed-exp{display:none}
+  html.skin .ed-center{flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; background:#000; order:0}
+  html.skin .ed-stage{flex:1; min-height:0; position:relative; padding:0}
+  html.skin .ed-stage video, html.skin .ed-stage .ed-cv{inset:0; width:100%; height:100%; border-radius:0 0 18px 18px}
+  html.skin #sk-edtools{position:absolute; right:10px; top:50%; transform:translateY(-50%); z-index:4; display:flex; flex-direction:column; gap:14px; align-items:center}
+  html.skin .sk-tool{display:flex; flex-direction:column; align-items:center; gap:6px; background:none; border:0; color:#fff; font:800 13px var(--sk-font);
+    text-shadow:0 1px 6px rgba(0,0,0,.8); cursor:pointer; padding:0}
+  html.skin .sk-tool .sk-round{width:52px; height:52px}
+  html.skin .sk-tool.on .sk-round{background:rgba(255,199,51,.3); color:var(--sk-yellow)}
+  html.skin .ed-transport{padding:10px 16px 4px; background:none}
+  html.skin .ed-transport-inner{display:grid; grid-template-columns:1fr auto 1fr; align-items:center}
+  html.skin #ed-restart, html.skin #ed-prev, html.skin #ed-next, html.skin .t-vol{display:none}
+  html.skin .ed-transport .tcount{text-align:left; font:600 16px var(--mono); color:#fff; min-width:0}
+  html.skin #ed-play{width:48px; height:48px; background:none; border:0; color:#fff}
+  html.skin #ed-play svg{width:30px; height:30px}
+  html.skin #sk-edcount{text-align:right; font:800 15px var(--sk-font); color:var(--sk-sec)}
+  html.skin .ed-tl{order:2; display:block; background:#000; padding:4px 0 0}
+  html.skin .ed-tl > .lane, html.skin .ed-tl > span:first-child, html.skin .ed-trimrow .lane{display:none}
+  html.skin .ed-ruler{margin:0 12px; color:var(--sk-sec); font-size:12px}
+  html.skin .ed-scrub{margin:0 12px}
+  html.skin .ed-track{height:64px}
+  html.skin .ed-track.a{display:none}
+  html.skin .ed-vb{border-radius:6px; border:2px solid transparent; background-size:auto 100%}
+  html.skin .ed-vb + .ed-vb{margin-left:2px}
+  html.skin .ed-vb.on{border-color:var(--sk-yellow); border-width:3px}
+  html.skin .ed-vb span{font:800 12px var(--sk-font); background:rgba(0,0,0,.55)}
+  html.skin .ed-scrub-play{background:#fff; box-shadow:none; width:2px; top:-22px}
+  html.skin .ed-scrub-play::before{background:var(--sk-yellow); border-radius:50%; width:14px; height:14px; left:-6px; top:-2px}
+  html.skin .ed-scrub-fill{display:none}
+  html.skin .ed-trimrow{display:block; margin:10px 12px 0}
+  html.skin .ed-trimrow .trim{height:46px; border-radius:8px; border:3px solid var(--sk-yellow); background:#111}
+  html.skin .trim-handle{background:var(--sk-yellow) !important; width:18px}
+  html.skin .trim-handle::after{background:rgba(0,0,0,.55) !important}
+  html.skin .sk-hint{order:3; text-align:center; font:700 13px var(--sk-font); color:var(--sk-sec); padding:10px 12px 6px}
+  html.skin .ed-tools{order:4; display:flex; flex-wrap:nowrap; overflow-x:auto; gap:0; justify-content:space-around; padding:6px 6px 8px;
+    background:#000; border:0; scrollbar-width:none}
+  html.skin .ed-tools::-webkit-scrollbar{display:none}
+  html.skin .ed-tools .ed-btn{flex:none; display:flex; flex-direction:column; align-items:center; gap:6px; min-width:52px; padding:6px 2px;
+    background:none; border:0; color:#fff; font:800 12px var(--sk-font)}
+  html.skin .ed-tools .ed-btn svg{width:24px; height:24px}
+  html.skin .ed-tools .ed-btn.danger{color:#ff8a8a}
+  html.skin .ed-tools .ed-btn:disabled{opacity:.3}
+  html.skin .ed-tools .range{display:none}
+  html.skin .sk-sheet{position:fixed; left:0; right:0; bottom:0; z-index:70; display:none; max-height:66vh; overflow-y:auto;
+    background:var(--sk-panel); border-radius:22px 22px 0 0; box-shadow:0 -10px 40px rgba(0,0,0,.6); padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}
+  html.skin .sk-sheet.open{display:block}
+  html.skin .sk-sheet .sk-body{padding:4px 18px 10px}
+  html.skin .sk-sheet .speed-row{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+  html.skin .sk-sheet .speed-row .chip{min-width:0; height:42px; padding:0 6px; background:var(--sk-dim); border:0; color:#fff; font:800 15px var(--sk-font)}
+  html.skin .sk-sheet .speed-row .chip.on{background:var(--sk-lit)}
+  html.skin .sk-sheet .sk-note{color:var(--sk-sec); font:700 13px var(--sk-font); margin:12px 2px 0}
+  html.skin .sk-sheet .ed-exp-host .panel{display:block; border:0; background:none}
+  html.skin .sk-sheet .ed-exp-host .panel-h{display:none}
+  html.skin .sk-sheet .ed-exp-host .panel-body{display:block; padding:0}
+  html.skin .share-tray{z-index:95}
+  html.skin #export-btn{background:var(--sk-red); border:0; color:#fff; font:800 16px var(--sk-font); height:52px}
+  html.skin #export-sep-btn{font:800 15px var(--sk-font); height:48px; background:var(--sk-dim); border:0}
+  #home .hm-menu{background:rgba(0,0,0,.6); box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+
+  /* iPad and other wide screens: keep the phone proportions in the middle */
+  @media (min-width:700px){
+    html.skin .rail{right:max(14px, calc(50vw - 380px))}
+    html.skin #home .hm-grid{grid-template-columns:repeat(auto-fill, minmax(190px, 1fr))}
+    html.skin .side.flyout, html.skin .sk-sheet{left:50%; right:auto; width:min(640px, 100vw); transform:translateX(-50%)}
+  }
 </style>
 </head>
 <body>
@@ -7811,6 +8021,241 @@ Promise.all([draftAll().catch(()=>[]), restoreProjectFolder().then(fsListDrafts)
 checkExportWarning();
 startRenderLoop();
 startCamera();
+
+
+/* ============================================================
+   ANDROID LOOK (iPhone / iPad)
+   Rearranges the same controls into the Android app's layout: a drafts home
+   screen, full-screen camera with labelled round tools on the right, mode tabs
+   over the record button, a take strip, and an editor with a filmstrip
+   timeline, a bottom toolbar and bottom sheets. Every original id and handler
+   is kept; elements are moved, relabelled or proxied, never rewritten.
+   Desktop keeps its own layout. Add ?skin=1 to try this look on a PC.
+   ============================================================ */
+const SKIN = IS_TOUCH ? !/[?&]skin=0/.test(location.search) : /[?&]skin=1/.test(location.search);
+const SK_ICON = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+  flip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9.5 13.5a2.5 2.5 0 0 0 5 0"/><path d="M14.5 13.5a2.5 2.5 0 0 0-5 0"/><path d="M14 11l.5 2.5L17 13"/></svg>',
+  mirror:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M9 6H5v12h4"/><path d="M15 6h4v12h-4" stroke-dasharray="2 2.4"/></svg>',
+  adjust:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  micOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M3 3l18 18"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><path d="M15 4v4M9 10v4M17 16v4"/></svg>',
+  speed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.3" fill="currentColor"/></svg>',
+  silence:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>',
+  left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6l-6 6 6 6"/><path d="M5 12h14"/></svg>',
+  right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 6l6 6-6 6"/><path d="M19 12H5"/></svg>',
+  trimAll:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h3M18 12h3"/><path d="M9 8v8M12 5v14M15 8v8"/></svg>',
+};
+const skEl = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const skEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function skAgo(t){
+  const s = (Date.now() - (t||0)) / 1000;
+  if (s < 90) return 'Edited just now';
+  if (s < 3600) return 'Edited '+Math.round(s/60)+' min ago';
+  if (s < 86400) return 'Edited '+Math.round(s/3600)+' h ago';
+  return 'Edited '+new Date(t).toLocaleDateString([], {month:'short', day:'numeric'});
+}
+
+/* A bottom sheet: title, yellow tick, and whatever nodes are moved into it. */
+function skSheet(id, title, onClose){
+  const sh = skEl('div', 'sk-sheet'); sh.id = id;
+  const h = skEl('div', 'sk-sheet-h', '<span>'+skEsc(title)+'</span>');
+  const ok = skEl('button', 'sk-check', SK_ICON.check); ok.setAttribute('aria-label', 'Done');
+  ok.addEventListener('click', () => { sh.classList.remove('open'); if (onClose) onClose(); });
+  h.appendChild(ok); sh.appendChild(h);
+  const body = skEl('div', 'sk-body'); sh.appendChild(body);
+  document.body.appendChild(sh);
+  return { sh, body, open(){ document.querySelectorAll('.sk-sheet.open').forEach(o => o.classList.remove('open')); sh.classList.add('open'); },
+           close(){ sh.classList.remove('open'); } };
+}
+
+if (SKIN) {
+  document.documentElement.classList.add('skin');
+
+  /* ---------- recorder: top row ---------- */
+  const top = skEl('div'); top.id = 'sk-top';
+  const homeBtn = skEl('button', 'sk-round', SK_ICON.home); homeBtn.id = 'sk-home'; homeBtn.setAttribute('aria-label', 'Drafts');
+  const mid = skEl('div', 'sk-topmid');
+  top.append(homeBtn, mid, skEl('span', 'sk-topgap'));
+  mid.appendChild($('fmt'));
+  $('stage').parentNode.appendChild(top);
+
+  // "1080p | 30 fps" with the frame rate in yellow, like the Android pill.
+  const fmtLabel = () => {
+    const on = id => { const b = document.querySelector('#'+id+' .on'); return b ? b.textContent.trim() : ''; };
+    $('fmt-label').innerHTML = '<span>'+skEsc(on('ar-seg'))+'</span><i></i><span>'+skEsc(on('res-seg'))+'</span><i></i><b>'+S.recFps+' fps</b>';
+  };
+  syncFmtLabel = fmtLabel; fmtLabel();
+  // The original observers hold the old function, so add ours after them.
+  new MutationObserver(fmtLabel).observe($('fmt-pop'), { subtree:true, attributes:true, attributeFilter:['class'] });
+  if ($('rec-fps')) new MutationObserver(fmtLabel).observe($('rec-fps'), { subtree:true, attributes:true, attributeFilter:['class'] });
+
+  /* ---------- recorder: right-hand tools ---------- */
+  const rail = $('rail');
+  const relabel = { camera:'Camera', recording:'Capture', media:'Media', pip:'Layout', filters:'Adjust', audio:'Audio', settings:'Settings' };
+  rail.querySelectorAll('[data-panel-btn]').forEach(b => {
+    const k = b.dataset.panelBtn;
+    if (!relabel[k]) return;
+    [...b.childNodes].forEach(n => { if (n.nodeType === 3) n.remove(); });
+    b.appendChild(document.createTextNode(relabel[k]));
+    if (k === 'filters') b.querySelector('svg').outerHTML = SK_ICON.adjust;
+  });
+  const proxyBtn = (label, icon, onClick) => {
+    const b = skEl('button', 'rail-btn', icon + label); b.type = 'button';
+    b.addEventListener('click', onClick); return b;
+  };
+  const flip = proxyBtn('Flip', SK_ICON.flip, () => {
+    const sel = $('cam-device'); const n = sel.options.length;
+    if (n < 2){ toast('Only one camera found.'); return; }
+    sel.selectedIndex = (sel.selectedIndex + 1) % n;
+    sel.dispatchEvent(new Event('change'));
+  });
+  const mirror = proxyBtn('Mirror', SK_ICON.mirror, () => { $('mirror-btn').click(); syncSkin(); });
+  const mic = proxyBtn('Mic', SK_ICON.mic, () => { $('mic-btn').click(); syncSkin(); });
+  mic.id = 'sk-mic';
+  const more = skEl('button', 'rail-btn sk-more', SK_ICON.chev); more.setAttribute('aria-label', 'More tools');
+  more.addEventListener('click', () => rail.classList.toggle('more'));
+  const pb = k => rail.querySelector('[data-panel-btn="'+k+'"]');
+  // Main column, then the rest behind the chevron.
+  [flip, mirror, pb('filters'), mic, pb('media'), pb('pip'), more, pb('camera'), pb('recording'), pb('audio'), pb('settings')]
+    .forEach(b => { if (b) rail.appendChild(b); });
+  ['camera','recording','audio','settings'].forEach(k => { const b = pb(k); if (b) b.classList.add('sk-extra'); });
+  // The camera panel's Mirror button stays the source of truth.
+  const syncSkin = () => {
+    mirror.classList.toggle('lit', $('mirror-btn').classList.contains('on'));
+    mic.querySelector('svg').outerHTML = S.micEnabled ? SK_ICON.mic : SK_ICON.micOff;
+    mic.lastChild.textContent = S.micEnabled ? 'Mic' : 'Muted';
+  };
+  syncSkin();
+
+  /* ---------- panels as a bottom sheet ---------- */
+  const side = $('side');
+  const sheetH = skEl('div', 'sk-sheet-h', '<span id="sk-panel-title"></span>');
+  const ok = skEl('button', 'sk-check', SK_ICON.check); ok.setAttribute('aria-label', 'Done');
+  ok.addEventListener('click', () => { if (openPanel) showPanel(openPanel); });
+  sheetH.appendChild(ok); side.prepend(sheetH);
+  new MutationObserver(() => {
+    const p = side.querySelector('.panel.active .panel-h');
+    $('sk-panel-title').textContent = p ? p.childNodes[0].textContent.trim() : '';
+  }).observe(side, { subtree:true, attributes:true, attributeFilter:['class'] });
+
+  /* ---------- bottom: modes, buttons, take strip ---------- */
+  const modes = skEl('div', 'sk-modes'); modes.appendChild($('mode-seg'));
+  document.querySelector('.footer').prepend(modes);
+  const editBtn = $('edit-btn');
+  editBtn.innerHTML = SK_ICON.edit + '<span id="sk-count"></span>';
+  const _refresh = refreshClipDependentUI;
+  refreshClipDependentUI = function(){ _refresh(); const c = $('sk-count'); if (c) c.textContent = S.clips.length || ''; };
+  refreshClipDependentUI();
+  const _reflect = reflectRecordingUI;
+  reflectRecordingUI = function(on){ _reflect(on); document.documentElement.classList.toggle('is-rec', !!on); };
+  // Tap a take to open it in the editor.
+  $('timeline').addEventListener('click', e => {
+    const pill = e.target.closest('.pill'); if (!pill || e.target.closest('button')) return;
+    const i = +pill.dataset.i; openEditor(); if (S.editOpen) loadClip(i, false);
+  });
+
+  /* ---------- drafts home ---------- */
+  const home = skEl('div'); home.id = 'home';
+  home.innerHTML = '<h1>Meatcord</h1><div class="hm-sub" id="hm-sub"></div><div class="hm-grid" id="hm-grid"></div>';
+  const newBtn = skEl('button', 'hm-new', SK_ICON.plus + 'New video');
+  home.appendChild(newBtn);
+  document.body.appendChild(home);
+  async function renderHome(){
+    let all = [];
+    try { all = (await draftAll()) || []; } catch(e){}
+    all = all.filter(d => (d.clips||[]).length).sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
+    $('hm-sub').textContent = all.length + ' draft' + (all.length === 1 ? '' : 's');
+    $('hm-grid').innerHTML = all.length ? all.map(d => {
+      const total = (d.clips||[]).reduce((a,c) => a + ((c.trimEnd-c.trimStart)/(c.speed||1)), 0);
+      const thumb = (d.clips.find(c => c.thumb) || {}).thumb;
+      return '<div class="hm-card" data-id="'+skEsc(d.id)+'">'+
+        '<div class="hm-thumb"'+(thumb ? ' style="background-image:url('+skEsc(thumb)+')"' : '')+'>'+
+          '<button class="hm-menu" data-del="'+skEsc(d.id)+'" aria-label="Delete draft">⋮</button>'+
+          '<span class="hm-badge">'+fmt(total)+' · '+d.clips.length+' take'+(d.clips.length===1?'':'s')+'</span></div>'+
+        '<div class="hm-name">'+skEsc(d.name || 'Draft')+'</div><div class="hm-when">'+skAgo(d.updatedAt)+'</div></div>';
+    }).join('') : '<div class="hm-empty">No drafts yet. Tap New video to start.</div>';
+  }
+  function showHome(){ if (S.recording) return; if (S.editOpen) closeEditor(); if (openPanel) showPanel(openPanel); renderHome(); home.classList.add('open'); }
+  function hideHome(){ home.classList.remove('open'); refitPreview(); }
+  homeBtn.addEventListener('click', showHome);
+  newBtn.addEventListener('click', () => {
+    // Same as startNewDraft, minus its desktop confirm: the old draft is already saved.
+    S.draftId=''; S.draftName=''; S.draftFolder=''; S.draftMediaFile='';
+    S.clips=[]; lastTimelineCount=-1; rebuildTimeline(); refreshClipDependentUI(); updateDraftUI();
+    hideHome();
+  });
+  $('hm-grid').addEventListener('click', async e => {
+    const del = e.target.closest('[data-del]');
+    if (del){ e.stopPropagation(); await deleteDraft(del.dataset.del); renderHome(); return; }
+    const card = e.target.closest('.hm-card'); if (!card) return;
+    await loadDraft(card.dataset.id);
+    hideHome();
+  });
+  showHome();
+
+  /* ---------- editor ---------- */
+  $('ed-back').textContent = 'Done';
+  const exp = skEl('button', null, 'Export'); exp.id = 'sk-export';
+  $('ed-back').after(exp);
+  const expSheet = skSheet('sk-exp-sheet', 'Export');
+  const expHost = skEl('div', 'ed-exp-host'); expSheet.body.appendChild(expHost);
+  exp.addEventListener('click', () => {
+    const p = document.querySelector('[data-rail="export"]');
+    if (p) expHost.appendChild(p);          // openEditor parks it in #ed-exp; show it here
+    expSheet.open();
+  });
+  // Put the export panel back where closeEditor expects it before it runs.
+  const edCleanup = () => {
+    expSheet.close(); speedSheet.close();
+    const p = expHost.querySelector('[data-rail="export"]'); if (p) $('ed-exp').appendChild(p);
+  };
+  const _close = closeEditor;
+  closeEditor = function(){ edCleanup(); _close(); };
+  $('ed-back').addEventListener('click', edCleanup, true);   // Done holds the original closeEditor
+  // When the export starts, get the sheet out of the way of its progress.
+  const expGo = document.querySelector('#export-btn'), expSep = document.querySelector('#export-sep-btn');
+  [expGo, expSep].forEach(b => b && b.addEventListener('click', () => expSheet.close()));
+
+  const speedSheet = skSheet('sk-speed-sheet', 'Speed');
+  speedSheet.body.appendChild($('speed-row'));
+  speedSheet.body.appendChild(skEl('p', 'sk-note', 'Changes the speed of the selected clip.'));
+
+  // time · play · clip count
+  const tin = document.querySelector('.ed-transport-inner');
+  const cnt = skEl('span'); cnt.id = 'sk-edcount'; tin.appendChild(cnt);
+  new MutationObserver(() => { cnt.textContent = $('ed-count').textContent; })
+    .observe($('ed-count'), { childList:true, characterData:true, subtree:true });
+
+  // tools down the right of the preview
+  const col = skEl('div'); col.id = 'sk-edtools';
+  const tool = (label, icon, fn) => { const b = skEl('button', 'sk-tool', '<span class="sk-round">'+icon+'</span>'+label); b.addEventListener('click', fn); return b; };
+  col.append(tool('Speed', SK_ICON.speed, () => speedSheet.open()),
+             tool('Silence', SK_ICON.silence, () => $('ed-autotrim').click()));
+  document.querySelector('.ed-stage').appendChild(col);
+
+  // bottom toolbar: icon over label
+  const tb = document.querySelector('.ed-tools');
+  const label = (id, text, icon) => { const b = $(id); if (!b) return; b.innerHTML = (icon || (b.querySelector('svg') ? b.querySelector('svg').outerHTML : '')) + text; return b; };
+  label('ed-split', 'Split');
+  label('ed-autotrim', 'Silence', SK_ICON.silence);
+  label('ed-autotrim-all', 'Trim all', SK_ICON.trimAll);
+  label('ed-move-l', 'Earlier', SK_ICON.left);
+  label('ed-move-r', 'Later', SK_ICON.right);
+  label('ed-delete', 'Delete');
+  const spd = skEl('button', 'ed-btn', SK_ICON.speed + 'Speed'); spd.addEventListener('click', () => speedSheet.open());
+  tb.insertBefore(spd, $('ed-autotrim'));
+  tb.insertBefore($('ed-move-l'), $('ed-delete'));
+  tb.insertBefore($('ed-move-r'), $('ed-delete'));
+
+  const hint = skEl('div', 'sk-hint', 'Drag the yellow handles to trim · Tap a clip to select it');
+  document.querySelector('.ed-tl').after(hint);
+}
 
 // expose a tiny bit for debugging in console
 window.__meatcord = {

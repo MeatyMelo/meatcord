@@ -4,8 +4,13 @@ A copy of the desktop `meatcord.html` adapted to run in Safari and from a
 home-screen icon. The desktop version in the folder above is untouched.
 
 ## What's different from the desktop version
-- Touch layout: on a phone the panel buttons sit in a strip under the preview
-  and panels open as a sheet; the top bar is compact. iPad keeps the desktop layout.
+- Android look on iPhone and iPad: a drafts home screen with New video, a
+  full-screen camera with labelled round tools down the right (Flip, Mirror,
+  Adjust, Mic, Media, more behind the arrow), Normal / Split / PiP tabs over the
+  record button, a strip of take thumbnails, and an editor with Done / Export,
+  a filmstrip timeline with yellow trim handles, a bottom toolbar and bottom
+  sheets. Add ?skin=0 to the address to get the older layout, or ?skin=1 on a
+  PC to preview the Android look.
 - Takes record with Safari's own H.264 encoder (MP4).
 - Drafts are kept inside the web app's storage (no folder picker in Safari).
   Deleting the home-screen icon deletes them.
