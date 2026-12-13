@@ -1367,9 +1367,6 @@
 
 <!-- hidden working elements -->
 <video id="cam-vid" autoplay muted playsinline style="display:none"></video>
-<script>/* Safari throttles a display:none video, so on iPhone/iPad keep it rendered, just invisible. */
-if (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
-  document.getElementById('cam-vid').style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1';</script>
 <video id="import-vid" playsinline crossorigin="anonymous" style="display:none"></video>
 <canvas id="export-canvas" style="display:none"></canvas>
 <canvas id="work-canvas" style="display:none"></canvas>
@@ -3513,7 +3510,6 @@ let lastFrameTime = 0;
    ============================================================ */
 let micStream = null;
 
-let camNoMinFps = false;
 async function startCamera(){
   const V = RES[S.res];
   try {
@@ -3525,11 +3521,6 @@ async function startCamera(){
     // native aspect ratio; the canvas then frames the full picture.
     const videoCon = { width:{ ideal: Math.round(V*16/9) }, height:{ ideal: V },
                        frameRate:{ ideal: S.recFps } };
-    // iPhone / iPad: with only an 'ideal' rate, iOS lengthens the exposure in
-    // dim light and the camera falls to ~20-24 fps. A 'min' pins the frame rate
-    // (the picture gets a little darker/noisier instead). Dropped again below if
-    // this camera can't do it at all.
-    if (IS_APPLE_MOBILE && !camNoMinFps) videoCon.frameRate.min = S.recFps;
     // 'exact' so a stale/unplugged device fails loudly instead of silently
     // handing back a different camera mid-session.
     if (S.camDeviceId) videoCon.deviceId = { exact: S.camDeviceId };
@@ -3559,11 +3550,6 @@ async function startCamera(){
     // than leaving someone with a black stage because of a saved setting. Only for
     // errors that mean 'no such device': a denied permission is a different
     // problem and forgetting the chosen camera would not help it.
-    if (err && err.name === 'OverconstrainedError' && IS_APPLE_MOBILE && !camNoMinFps){
-      camNoMinFps = true;                       // this camera can't hold that rate: ask without the floor
-      console.warn('camera refused a fixed '+S.recFps+' fps, retrying without it', err);
-      return startCamera();
-    }
     const gone = err && (err.name === 'OverconstrainedError' || err.name === 'NotFoundError' ||
                          err.name === 'NotReadableError');
     if (gone && (S.camDeviceId || S.micDeviceId)){
@@ -7542,7 +7528,6 @@ $('rec-fps').addEventListener('click', e => { const b=e.target.closest('button')
   if (S.recording){ toast('Stop recording before changing frame rate.'); return; }
   S.recFps = +b.dataset.rfps;
   [...$('rec-fps').children].forEach(x=>x.classList.toggle('on',x===b));
-  camNoMinFps = false;               // a new rate gets its own try at a fixed frame rate
   startCamera();                     // re-request the camera at the new rate
   probeHwEncoder();
   if (S.expFpsFollowsCapture && S.expFps !== S.recFps){ setExpFps(S.recFps); toast('Export frame rate matched to '+S.recFps+' fps.'); }

@@ -3,7 +3,7 @@
    home-screen icon open with no signal. Network first: when online you always
    get the newest version, and the cache is only the fallback. Bump VERSION to
    drop old caches. */
-const VERSION = 'meatcord-web-3';
+const VERSION = 'meatcord-web-4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
